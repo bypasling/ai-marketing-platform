@@ -1,0 +1,2959 @@
+{
+  "schema_version": 1,
+  "design_version": "2.0",
+  "timezone": "Asia/Shanghai",
+  "simulation_only": true,
+  "kinds": {
+    "read": {
+      "short": "读",
+      "stop": "停领新批次，已提交游标不回退，未提交批次按来源重读。"
+    },
+    "adapter": {
+      "short": "接",
+      "stop": "停用该适配器和通过它派生的动作，其他账号照常执行。"
+    },
+    "calc": {
+      "short": "算",
+      "stop": "停止新计算，旧结果按版本保存，撤权数据单独清理。"
+    },
+    "flow": {
+      "short": "流",
+      "stop": "暂停触发器或节点，保存检查点，恢复前核对时效。"
+    },
+    "view": {
+      "short": "看",
+      "stop": "撤下操作入口并拒绝该功能请求，保留有权查看的历史记录。"
+    },
+    "write": {
+      "short": "发",
+      "stop": "冻结未提交动作，已提交请求查回执，结果不明时停止重发。"
+    },
+    "device": {
+      "short": "机",
+      "stop": "撤销未用执行租约，已提交动作进入对账队列。"
+    }
+  },
+  "gates": {
+    "R": {
+      "label": "渠道与接口",
+      "detail": "已连接数据源、账号或工具，拥有当前操作能力"
+    },
+    "M": {
+      "label": "模型服务",
+      "detail": "至少一个获准模型能完成当前任务"
+    },
+    "P": {
+      "label": "发布权限",
+      "detail": "目标账号支持指定公开动作，有相应素材与发布权限"
+    },
+    "D": {
+      "label": "消息用途",
+      "detail": "收件对象、消息类型与联系用途均符合要求"
+    },
+    "A": {
+      "label": "预算额度",
+      "detail": "已分配相应预算与操作权限"
+    },
+    "X": {
+      "label": "数据外发",
+      "detail": "目标端、字段与处理目的已获准"
+    },
+    "E": {
+      "label": "移动设备",
+      "detail": "设备在线，已登记且允许执行目标应用"
+    }
+  },
+  "groups": [
+    {
+      "id": "source",
+      "title": "数据接入",
+      "desc": "各来源独立记录授权范围、采集游标、原始版本和保留期限。支持多来源并发，调度器按来源配置配额。",
+      "flags": [
+        {
+          "key": "source.file",
+          "label": "文件导入",
+          "kind": "read",
+          "gates": [],
+          "requires": [],
+          "detail": "CSV、Excel、JSONL 字段映射及错误行回查"
+        },
+        {
+          "key": "source.hook",
+          "label": "事件回调",
+          "kind": "read",
+          "gates": [],
+          "requires": [],
+          "detail": "校验签名和时间窗，按外部事件号去重"
+        },
+        {
+          "key": "source.form",
+          "label": "网站表单",
+          "kind": "read",
+          "gates": [],
+          "requires": [],
+          "detail": "接收询价、试用、预约和资料下载意向"
+        },
+        {
+          "key": "source.rss",
+          "label": "订阅更新",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "按订阅地址与条目编号增量同步"
+        },
+        {
+          "key": "source.web",
+          "label": "网页监测",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "读取允许访问的网页，比较正文和时间变化"
+        },
+        {
+          "key": "source.search",
+          "label": "搜索引擎",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "组合检索式、地域与时间条件，保存命中出处"
+        },
+        {
+          "key": "source.buyer",
+          "label": "公开采购",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "识别招标、询比价、标包和更正公告"
+        },
+        {
+          "key": "source.vendor",
+          "label": "供应商招募",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "追踪长期招募、资质要求和申请入口"
+        },
+        {
+          "key": "source.firm",
+          "label": "企业资料",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "从获准目录取得主体、行业和经营地区"
+        },
+        {
+          "key": "source.forum",
+          "label": "公开问答",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "采集有许可的问题、回答与原始上下文"
+        },
+        {
+          "key": "source.mail",
+          "label": "邮箱来件",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "按邮件线程接收咨询、附件、退信和回复"
+        },
+        {
+          "key": "source.change",
+          "label": "内容变更",
+          "kind": "read",
+          "gates": [],
+          "requires": [],
+          "detail": "生成修订事件，重算受影响的需求与引用"
+        }
+      ]
+    },
+    {
+      "id": "channel",
+      "title": "社交渠道",
+      "desc": "一个渠道开关对应一个适配器族。平台、账号、动作三者共同确定每次请求的实际能力，读取与发布可以单独停用。",
+      "flags": [
+        {
+          "key": "channel.xhs",
+          "label": "小红书",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "专业号咨询、表单与获准的笔记和评论"
+        },
+        {
+          "key": "channel.douyin",
+          "label": "抖音",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "获准的视频、评论、回复和营销线索"
+        },
+        {
+          "key": "channel.kuaishou",
+          "label": "快手",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "营销表单、授权作品及账号数据"
+        },
+        {
+          "key": "channel.bili",
+          "label": "哔哩哔哩",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "视频、专栏和评论任务"
+        },
+        {
+          "key": "channel.weibo",
+          "label": "微博",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "话题、提及、评论与互动"
+        },
+        {
+          "key": "channel.zhihu",
+          "label": "知乎",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "问答、专栏与选题跟踪"
+        },
+        {
+          "key": "channel.wechat",
+          "label": "公众号",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "文章、订阅互动、菜单来源和咨询"
+        },
+        {
+          "key": "channel.channels",
+          "label": "微信视频号",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "作品、直播与账号表现"
+        },
+        {
+          "key": "channel.wecom",
+          "label": "企业微信",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "客户服务、群运营与客户朋友圈"
+        },
+        {
+          "key": "channel.tiktok",
+          "label": "TikTok",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "短视频、创作者、评论和统计"
+        },
+        {
+          "key": "channel.x",
+          "label": "X 平台",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "主题串、提及与账号消息"
+        },
+        {
+          "key": "channel.instagram",
+          "label": "Instagram",
+          "detail": "媒体内容、评论与收件箱",
+          "kind": "adapter",
+          "requires": [],
+          "gates": [
+            "R"
+          ]
+        },
+        {
+          "key": "channel.facebook",
+          "label": "Facebook",
+          "detail": "公共主页、互动和客户消息",
+          "kind": "adapter",
+          "requires": [],
+          "gates": [
+            "R"
+          ]
+        },
+        {
+          "key": "channel.youtube",
+          "label": "YouTube",
+          "detail": "视频、播放列表与授权分析",
+          "kind": "adapter",
+          "requires": [],
+          "gates": [
+            "R"
+          ]
+        },
+        {
+          "key": "channel.toutiao",
+          "label": "今日头条",
+          "detail": "文章、视频与互动数据",
+          "kind": "adapter",
+          "requires": [],
+          "gates": [
+            "R"
+          ]
+        },
+        {
+          "key": "channel.juejin",
+          "label": "掘金",
+          "detail": "技术内容与社区反馈",
+          "kind": "adapter",
+          "requires": [],
+          "gates": [
+            "R"
+          ]
+        },
+        {
+          "key": "channel.linkedin",
+          "label": "LinkedIn",
+          "detail": "组织主页、获准表单和企业动态",
+          "kind": "adapter",
+          "requires": [],
+          "gates": [
+            "R"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "listen",
+      "title": "社媒采集与监控",
+      "desc": "同一帖子只保存一次，可关联多个监测计划。每个动作另按账号覆盖。具备授权来源后才发起实际读取。",
+      "flags": [
+        {
+          "key": "listen.query",
+          "label": "关键词发现",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "组合词组、排除词、城市与时间段"
+        },
+        {
+          "key": "listen.author",
+          "label": "账号跟踪",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "订阅指定创作者的新增内容与动态"
+        },
+        {
+          "key": "listen.link",
+          "label": "链接解析",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "从获准链接读取作品详情和平台编号"
+        },
+        {
+          "key": "listen.comments",
+          "label": "一级评论",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "保存发言、作品关系及发布时间"
+        },
+        {
+          "key": "listen.replies",
+          "label": "楼中楼",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [
+            "listen.comments"
+          ],
+          "detail": "补齐父回复链，原作者与评论者分开"
+        },
+        {
+          "key": "listen.media",
+          "label": "媒体归档",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "按素材使用权保存媒体文件与来源标识"
+        },
+        {
+          "key": "listen.live",
+          "label": "直播互动",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "按场次记录授权互动、问答与商品意向"
+        },
+        {
+          "key": "listen.heat",
+          "label": "热榜订阅",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "同步允许读取的热榜和关键词热度"
+        },
+        {
+          "key": "listen.metrics",
+          "label": "互动回流",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "按内容版本拉取曝光、收藏和评论增量"
+        },
+        {
+          "key": "listen.watch",
+          "label": "持续监测",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "按时区生成监测批次，断点续跑并记账"
+        },
+        {
+          "key": "listen.history",
+          "label": "历史回填",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "按日期窗口回填，使用独立游标与配额"
+        }
+      ]
+    },
+    {
+      "id": "insight",
+      "title": "舆情与市场洞察",
+      "desc": "按来源、行业、地区、时间和产品切片。情绪和热度反映讨论环境，买方判断另取本人表达的证据。",
+      "flags": [
+        {
+          "key": "insight.search",
+          "label": "语义搜索",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "检索近义需求和相似痛点，返回出处"
+        },
+        {
+          "key": "insight.topics",
+          "label": "主题聚类",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "合并近似主题，输出代表样本与样本数"
+        },
+        {
+          "key": "insight.terms",
+          "label": "词云与热词",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "按文档频率和时间窗口计算热词变化"
+        },
+        {
+          "key": "insight.mood",
+          "label": "情感分析",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "标注情绪、指向对象与不确定程度"
+        },
+        {
+          "key": "insight.spike",
+          "label": "异常预警",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "以历史基线识别集中投诉或需求激增"
+        },
+        {
+          "key": "insight.rival",
+          "label": "竞品情报",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "比较价格变化、用户痛点与替代需求"
+        },
+        {
+          "key": "insight.creator",
+          "label": "达人分析",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "按内容匹配度和公开合作表现筛选伙伴"
+        },
+        {
+          "key": "insight.market",
+          "label": "行业地图",
+          "kind": "view",
+          "gates": [],
+          "requires": [],
+          "detail": "对比地区、行业和采购品类的机会密度"
+        },
+        {
+          "key": "insight.gap",
+          "label": "内容缺口",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "比较热议问题与已有内容覆盖情况"
+        },
+        {
+          "key": "insight.timeline",
+          "label": "事件追踪",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "将新品、展会、舆情和采购更正按时间串联"
+        }
+      ]
+    },
+    {
+      "id": "kb",
+      "title": "产品与知识库",
+      "desc": "每条产品事实绑定来源、版本、工作区、适用地区和有效期。可以启用自带检索，也可以通过连接器使用外部知识库。",
+      "flags": [
+        {
+          "key": "kb.products",
+          "label": "产品目录",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "管理产品族、规格、服务、价格和交付条件"
+        },
+        {
+          "key": "kb.icp",
+          "label": "目标客户画像",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "定义行业、公司规模、地域、角色和排除条件"
+        },
+        {
+          "key": "kb.docs",
+          "label": "文档解析",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "解析网页、文档、表格及扫描材料并保留页码"
+        },
+        {
+          "key": "kb.fact",
+          "label": "事实库",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "按资料定位、核验状态与到期日管理产品声明"
+        },
+        {
+          "key": "kb.lexical",
+          "label": "关键词召回",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "按别名、型号、单位与规范化词项检索"
+        },
+        {
+          "key": "kb.vector",
+          "label": "向量召回",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "对现行版本分块嵌入，记录向量模型版本"
+        },
+        {
+          "key": "kb.hybrid",
+          "label": "融合排序",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "融合多个候选集，按证据质量重排"
+        },
+        {
+          "key": "kb.graph",
+          "label": "知识图谱",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "连接产品、问题、行业、竞品和兼容关系"
+        },
+        {
+          "key": "kb.wiki",
+          "label": "知识专题",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "汇总反馈与资料形成可追溯的专题页"
+        },
+        {
+          "key": "kb.compare",
+          "label": "产品对比",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "按统一属性比较替代方案和缺失规格"
+        },
+        {
+          "key": "kb.rights",
+          "label": "素材权利台账",
+          "kind": "view",
+          "gates": [],
+          "requires": [],
+          "detail": "显示有效期、允许用途与需要更新的素材"
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "title": "模型与智能体",
+      "desc": "模型入口统一管理路由、输入脱敏、结构化输出与消耗。生成工具只提交草稿或动作建议，实际执行使用业务命令。",
+      "flags": [
+        {
+          "key": "ai.router",
+          "label": "多模型路由",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "按任务、成本、延迟和数据地域选择服务"
+        },
+        {
+          "key": "ai.remote",
+          "label": "云端模型",
+          "kind": "calc",
+          "gates": [
+            "X"
+          ],
+          "requires": [],
+          "detail": "按允许的字段向托管推理服务提问"
+        },
+        {
+          "key": "ai.local",
+          "label": "本地模型",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "选择本地推理端点或离线模型"
+        },
+        {
+          "key": "ai.extract",
+          "label": "需求抽取",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "提取数量、预算、规格、时间与原文定位"
+        },
+        {
+          "key": "ai.ocr",
+          "label": "图像识别",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "从图片、海报、扫描件识别产品参数"
+        },
+        {
+          "key": "ai.asr",
+          "label": "音视频转写",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "保留时间轴、说话人分段和识别置信度"
+        },
+        {
+          "key": "ai.templates",
+          "label": "提示模板",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "管理任务模板、结构约束和对比样本"
+        },
+        {
+          "key": "ai.agents",
+          "label": "多角色协作",
+          "kind": "flow",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "研究、撰写、核验、运营共享同一任务记录"
+        },
+        {
+          "key": "ai.tools",
+          "label": "工具调用",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "按工具清单提交查询和业务动作申请"
+        },
+        {
+          "key": "ai.eval",
+          "label": "模型评测",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "对比召回、误判、证据支持率与成本"
+        },
+        {
+          "key": "ai.cache",
+          "label": "结果缓存",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "按工作区、输入摘要、版本和用途隔离缓存"
+        }
+      ]
+    },
+    {
+      "id": "lead",
+      "title": "线索与商机识别",
+      "desc": "公开需求、自有渠道咨询和企业研究进入同一收件箱。身份不详时仍可建立需求记录，未知项保留原值。",
+      "flags": [
+        {
+          "key": "lead.radar",
+          "label": "企业发现",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "按产品画像编排企业、公告与问答检索"
+        },
+        {
+          "key": "lead.comment",
+          "label": "评论找客",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "从作品、回复或导入评论里识别真实需求"
+        },
+        {
+          "key": "lead.role",
+          "label": "买卖方判定",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "区分需求者、同行、服务商和内容作者"
+        },
+        {
+          "key": "lead.filters",
+          "label": "条件筛选",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "按行业、时间、地区、规模和原文组合规则"
+        },
+        {
+          "key": "lead.match",
+          "label": "产品匹配",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "逐项校验规格和服务能力，列出缺口"
+        },
+        {
+          "key": "lead.score",
+          "label": "意向评分",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "按版本化规则计算等级、原因与置信度"
+        },
+        {
+          "key": "lead.enrich",
+          "label": "企业研究",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "补充组织资料、动态和公开业务入口"
+        },
+        {
+          "key": "lead.merge",
+          "label": "重复候选",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "聚合同一需求的多处证据，支持撤销合并"
+        },
+        {
+          "key": "lead.autopool",
+          "label": "自动入池",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "按规则进入意向池、观察池或待核队列"
+        },
+        {
+          "key": "lead.assign",
+          "label": "分配与回收",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "轮询或按地区分配，超时提醒与重新分配"
+        },
+        {
+          "key": "lead.brief",
+          "label": "线索战报",
+          "kind": "view",
+          "gates": [],
+          "requires": [],
+          "detail": "生成来源分析、意向清单及可验证原文"
+        },
+        {
+          "key": "lead.script",
+          "label": "跟进建议",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "按买方问题、产品事实与当前阶段撰写建议"
+        }
+      ]
+    },
+    {
+      "id": "crm",
+      "title": "客户与销售管理",
+      "desc": "客户主体、联系人、交易机会与来源证据独立建模。自带销售工作台与外部系统可以并用，每类字段指定一个主写方。",
+      "flags": [
+        {
+          "key": "crm.account",
+          "label": "客户档案",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "管理组织、个人客户、关系与业务标识"
+        },
+        {
+          "key": "crm.people",
+          "label": "联系人",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "存储经核实的联系渠道、角色和偏好"
+        },
+        {
+          "key": "crm.deal",
+          "label": "销售管道",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "维护阶段、概率、负责人、预期价值"
+        },
+        {
+          "key": "crm.task",
+          "label": "跟进任务",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "按到期时间组织拜访、演示与回访"
+        },
+        {
+          "key": "crm.meeting",
+          "label": "预约日历",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "处理预约、时区冲突和改期"
+        },
+        {
+          "key": "crm.quote",
+          "label": "报价与样品",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "按产品版本保存报价单、打样和有效期"
+        },
+        {
+          "key": "crm.contract",
+          "label": "合同与订单",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "关联合同、订单、款项和取消记录"
+        },
+        {
+          "key": "crm.renew",
+          "label": "复购和续约",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "按服务到期、沉默时长和购买周期创建任务"
+        },
+        {
+          "key": "crm.segment",
+          "label": "动态分群",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "根据属性、行为、交易和许可计算成员变化"
+        },
+        {
+          "key": "crm.lifecycle",
+          "label": "生命周期",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "标记新客、活跃、流失风险与唤回结果"
+        },
+        {
+          "key": "crm.forecast",
+          "label": "业绩预测",
+          "kind": "view",
+          "gates": [],
+          "requires": [],
+          "detail": "按阶段与历史表现估算销售管道价值"
+        }
+      ]
+    },
+    {
+      "id": "chat",
+      "title": "智能客服与询价",
+      "desc": "网站组件、平台收件箱和邮件会话共用一个接待队列。回答建议、自动回复、留资与人工接管是独立开关。",
+      "flags": [
+        {
+          "key": "chat.widget",
+          "label": "网站接待",
+          "kind": "read",
+          "gates": [],
+          "requires": [],
+          "detail": "嵌入聊天窗口，保留落地页与来源编号"
+        },
+        {
+          "key": "chat.inbox",
+          "label": "统一收件箱",
+          "kind": "read",
+          "gates": [],
+          "requires": [],
+          "detail": "汇总渠道会话、未读状态和关联商机"
+        },
+        {
+          "key": "chat.answer",
+          "label": "知识问答",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "按可用产品资料生成带出处的回答"
+        },
+        {
+          "key": "chat.reply",
+          "label": "自动应答",
+          "kind": "write",
+          "gates": [
+            "D"
+          ],
+          "requires": [
+            "chat.answer"
+          ],
+          "detail": "在有效会话内自动回复问题"
+        },
+        {
+          "key": "chat.capture",
+          "label": "对话留资",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "按询价需求收集自定义字段与回复用途"
+        },
+        {
+          "key": "chat.guide",
+          "label": "引导提问",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "根据缺失规格生成下一轮问题"
+        },
+        {
+          "key": "chat.handoff",
+          "label": "人工接管",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "分配客服并取得会话租约，停止机器人抢答"
+        },
+        {
+          "key": "chat.summary",
+          "label": "会话摘要",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "记录诉求、承诺、资料缺口与下一步"
+        },
+        {
+          "key": "chat.faq",
+          "label": "帮助中心",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "从已验证问答整理 FAQ、版本与引用"
+        },
+        {
+          "key": "chat.sla",
+          "label": "服务时限",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "按首次响应和未解决时长触发升级提醒"
+        },
+        {
+          "key": "chat.translate",
+          "label": "多语言接待",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "保留原文、译文和业务术语表"
+        }
+      ]
+    },
+    {
+      "id": "studio",
+      "title": "多媒体内容工厂",
+      "desc": "选题沿用需求与竞品洞察。一个内容母版可派生多种语言、时长、版式和账号口吻，成品保留素材谱系。",
+      "flags": [
+        {
+          "key": "studio.plan",
+          "label": "选题策划",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "组合热点、客户痛点、内容缺口与节日"
+        },
+        {
+          "key": "studio.persona",
+          "label": "品牌与人设",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "管理账号定位、语气、术语和风格样例"
+        },
+        {
+          "key": "studio.copy",
+          "label": "图文写作",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "生成标题、正文、产品页和行业文章"
+        },
+        {
+          "key": "studio.image",
+          "label": "图片与海报",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "按图层生成封面、长图和营销海报"
+        },
+        {
+          "key": "studio.script",
+          "label": "脚本与分镜",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "规划镜头、字幕、证据和行动引导"
+        },
+        {
+          "key": "studio.video",
+          "label": "视频制作",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "从脚本、录屏或素材生成视频变体"
+        },
+        {
+          "key": "studio.cut",
+          "label": "智能剪辑",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "切片、转码、混剪和横竖版适配"
+        },
+        {
+          "key": "studio.voice",
+          "label": "配音与音频",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "生成有权使用的旁白、配乐和混音"
+        },
+        {
+          "key": "studio.avatar",
+          "label": "数字人讲解",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "用获准形象及音色生成产品讲解"
+        },
+        {
+          "key": "studio.localize",
+          "label": "翻译与字幕",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "根据时间轴生成双语字幕与多语言文案"
+        },
+        {
+          "key": "studio.library",
+          "label": "素材库",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "管理原件、衍生版本、授权证明与去重"
+        },
+        {
+          "key": "studio.variants",
+          "label": "渠道改写",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "同一母版派生笔记、口播、长文和问答"
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "title": "账号矩阵与互动",
+      "desc": "为每个账号配置发布日历、策略与独立回执。任何对外动作都携带目标账号、已选内容版本和业务用途。",
+      "flags": [
+        {
+          "key": "publish.matrix",
+          "label": "账号矩阵",
+          "kind": "view",
+          "gates": [],
+          "requires": [],
+          "detail": "统一展示授权、账号分组、内容表现和异常"
+        },
+        {
+          "key": "publish.calendar",
+          "label": "内容日历",
+          "kind": "view",
+          "gates": [],
+          "requires": [],
+          "detail": "展示草稿、排期、冲突和发布时间"
+        },
+        {
+          "key": "publish.review",
+          "label": "审稿流程",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "执行可配置的编辑、事实与品牌审核节点"
+        },
+        {
+          "key": "publish.post",
+          "label": "内容发布",
+          "kind": "write",
+          "gates": [
+            "P"
+          ],
+          "requires": [],
+          "detail": "向目标账号投递指定内容版本"
+        },
+        {
+          "key": "publish.schedule",
+          "label": "定时发布",
+          "kind": "flow",
+          "gates": [],
+          "requires": [
+            "publish.post"
+          ],
+          "detail": "到点生成独立发布动作并检查内容版本"
+        },
+        {
+          "key": "publish.batch",
+          "label": "多账号分发",
+          "kind": "flow",
+          "gates": [],
+          "requires": [
+            "publish.post"
+          ],
+          "detail": "按平台和账号拆分子任务，独立重试"
+        },
+        {
+          "key": "publish.reply",
+          "label": "评论回复",
+          "kind": "write",
+          "gates": [
+            "P"
+          ],
+          "requires": [],
+          "detail": "对允许互动的评论回复，保留父评论编号"
+        },
+        {
+          "key": "publish.dm",
+          "label": "私信发送",
+          "kind": "write",
+          "gates": [
+            "D"
+          ],
+          "requires": [],
+          "detail": "按允许的消息类型回复或发起已许可会话"
+        },
+        {
+          "key": "publish.group",
+          "label": "社群运营",
+          "kind": "write",
+          "gates": [
+            "D"
+          ],
+          "requires": [],
+          "detail": "向获准群组发送活动、服务或内容更新"
+        },
+        {
+          "key": "publish.moments",
+          "label": "客户朋友圈",
+          "kind": "write",
+          "gates": [
+            "P"
+          ],
+          "requires": [],
+          "detail": "按获准可见范围发布内容并记录回执"
+        },
+        {
+          "key": "publish.moderate",
+          "label": "评论管理",
+          "kind": "write",
+          "gates": [
+            "P"
+          ],
+          "requires": [],
+          "detail": "按平台能力处理垃圾信息或标记争议"
+        },
+        {
+          "key": "publish.reconcile",
+          "label": "发布对账",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "主动查询平台回执与状态，校正本地显示"
+        }
+      ]
+    },
+    {
+      "id": "journey",
+      "title": "营销自动化",
+      "desc": "活动可以由表单、评论、用户行为、分群变化或交易事件启动。每次执行绑定活动版本与参与主体，支持中途退出。",
+      "flags": [
+        {
+          "key": "journey.page",
+          "label": "落地页",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "制作活动页、短链、表单和来源参数"
+        },
+        {
+          "key": "journey.segment",
+          "label": "活动受众",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "生成可投放名单与排除原因，支持导入分组"
+        },
+        {
+          "key": "journey.canvas",
+          "label": "旅程编排",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "定义进入、等待、条件、动作与结束节点"
+        },
+        {
+          "key": "journey.nurture",
+          "label": "持续培育",
+          "kind": "flow",
+          "gates": [],
+          "requires": [
+            "journey.canvas"
+          ],
+          "detail": "按参与度调整触达节奏，转人工后退出"
+        },
+        {
+          "key": "journey.email",
+          "label": "邮件营销",
+          "kind": "write",
+          "gates": [
+            "D"
+          ],
+          "requires": [],
+          "detail": "模板渲染、分批投递、退订及退信回流"
+        },
+        {
+          "key": "journey.sms",
+          "label": "短信营销",
+          "kind": "write",
+          "gates": [
+            "D"
+          ],
+          "requires": [],
+          "detail": "按签名、模板和用户偏好投递"
+        },
+        {
+          "key": "journey.push",
+          "label": "订阅推送",
+          "kind": "write",
+          "gates": [
+            "D"
+          ],
+          "requires": [],
+          "detail": "投递订阅通知和已获许可的应用消息"
+        },
+        {
+          "key": "journey.wecom",
+          "label": "客户触达",
+          "kind": "write",
+          "gates": [
+            "D"
+          ],
+          "requires": [
+            "channel.wecom"
+          ],
+          "detail": "在支持的企业微信场景下触达客户"
+        },
+        {
+          "key": "journey.test",
+          "label": "活动实验",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "固定样本分桶，对比内容与渠道转化"
+        },
+        {
+          "key": "journey.reward",
+          "label": "权益活动",
+          "kind": "write",
+          "gates": [
+            "A"
+          ],
+          "requires": [],
+          "detail": "在额度内发放优惠券或试用权益"
+        },
+        {
+          "key": "journey.winback",
+          "label": "客户唤回",
+          "kind": "flow",
+          "gates": [],
+          "requires": [
+            "journey.canvas"
+          ],
+          "detail": "按沉默周期和购买记录选择唤回路径"
+        }
+      ]
+    },
+    {
+      "id": "ads",
+      "title": "广告与商业投放",
+      "desc": "投放预估、广告草稿、真实预算变动与效果回传分开控制。以账户币种与有效日期核算成本。",
+      "flags": [
+        {
+          "key": "ads.account",
+          "label": "广告账户",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "同步账户结构、币种与可用广告位"
+        },
+        {
+          "key": "ads.plan",
+          "label": "投放计划",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "组合素材、人群、版位与预算形成草稿"
+        },
+        {
+          "key": "ads.audience",
+          "label": "受众同步",
+          "kind": "write",
+          "gates": [
+            "X",
+            "D"
+          ],
+          "requires": [],
+          "detail": "向获准广告平台同步合规受众"
+        },
+        {
+          "key": "ads.launch",
+          "label": "广告投放",
+          "kind": "write",
+          "gates": [
+            "A",
+            "P"
+          ],
+          "requires": [],
+          "detail": "创建或启用外部广告计划"
+        },
+        {
+          "key": "ads.adjust",
+          "label": "预算调整",
+          "kind": "write",
+          "gates": [
+            "A"
+          ],
+          "requires": [],
+          "detail": "按授权上下限调整出价、预算或节奏"
+        },
+        {
+          "key": "ads.lead",
+          "label": "广告表单",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "接收留资并关联广告、素材和计划"
+        },
+        {
+          "key": "ads.spend",
+          "label": "消耗同步",
+          "kind": "read",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "按账户与日期拉取实际花费"
+        },
+        {
+          "key": "ads.conversion",
+          "label": "转化回传",
+          "kind": "write",
+          "gates": [
+            "X"
+          ],
+          "requires": [],
+          "detail": "在许可范围回传最少字段及去重编号"
+        },
+        {
+          "key": "ads.optimize",
+          "label": "投放优化",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "对比人群与素材，生成可解释的预算建议"
+        },
+        {
+          "key": "ads.pause",
+          "label": "远端暂停",
+          "kind": "write",
+          "gates": [
+            "P"
+          ],
+          "requires": [],
+          "detail": "单独提交暂停现有投放的命令与回查"
+        }
+      ]
+    },
+    {
+      "id": "geo",
+      "title": "AI 搜索与品牌可见度",
+      "desc": "监测对象为自建问题样本及获准获取的回答。与社区问答和客服会话分库存储，分别计算曝光、咨询与成交。",
+      "flags": [
+        {
+          "key": "geo.bank",
+          "label": "问题库",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "按品类、语种、城市和采购阶段固定问题版本"
+        },
+        {
+          "key": "geo.probe",
+          "label": "多引擎测试",
+          "kind": "calc",
+          "gates": [
+            "M"
+          ],
+          "requires": [],
+          "detail": "按引擎与重复轮次保存回答、版本、失败和用量"
+        },
+        {
+          "key": "geo.mention",
+          "label": "品牌提及",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "识别品牌别名、否定表述与上下文"
+        },
+        {
+          "key": "geo.rank",
+          "label": "推荐排位",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "区分被提到、被正面推荐和明确排名"
+        },
+        {
+          "key": "geo.citation",
+          "label": "引用分析",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "规范化引用链接，聚合域名与来源类型"
+        },
+        {
+          "key": "geo.share",
+          "label": "竞品份额",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "在共同问题集上计算各品牌的提及份额"
+        },
+        {
+          "key": "geo.accuracy",
+          "label": "描述纠错",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "将回答与现行产品事实逐条比对"
+        },
+        {
+          "key": "geo.brief",
+          "label": "优化任务",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "由引用或事实缺口生成内容改进任务"
+        },
+        {
+          "key": "geo.retest",
+          "label": "同题复测",
+          "kind": "flow",
+          "gates": [],
+          "requires": [
+            "geo.probe"
+          ],
+          "detail": "固定基线条件后重跑并标记版本差异"
+        },
+        {
+          "key": "geo.referral",
+          "label": "AI 来访",
+          "kind": "view",
+          "gates": [],
+          "requires": [],
+          "detail": "按可验证来源统计访问、咨询和订单"
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "title": "工作流与任务编排",
+      "desc": "将模型处理图、营销旅程和跨系统工作流分开保存。节点可由本地实现、外部工具或人工决定完成。",
+      "flags": [
+        {
+          "key": "flow.builder",
+          "label": "可视化画布",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "以端口和数据类型校验节点连接"
+        },
+        {
+          "key": "flow.run",
+          "label": "流程执行",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "固定定义版本，按执行记录推进分支与汇合"
+        },
+        {
+          "key": "flow.timer",
+          "label": "定时触发",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "按业务时区取时间窗并处理错过的执行"
+        },
+        {
+          "key": "flow.event",
+          "label": "事件触发",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "按事件类型、条件和幂等键启动工作流"
+        },
+        {
+          "key": "flow.approval",
+          "label": "人工节点",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "支持责任人、会签、超时和转交"
+        },
+        {
+          "key": "flow.replay",
+          "label": "流程重放",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "复用旧输入并生成新执行记录，动作单独核对"
+        },
+        {
+          "key": "flow.mcp",
+          "label": "MCP 服务",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "注册工具和资源，传递最小调用权限"
+        },
+        {
+          "key": "flow.command",
+          "label": "对话指令",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "将自然语言转成可校验的计划与参数"
+        },
+        {
+          "key": "flow.templates",
+          "label": "模板管理",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "导入导出工作流、差异预览与版本回退"
+        },
+        {
+          "key": "flow.test",
+          "label": "沙箱试跑",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "使用样本和模拟回执测试分支与成本"
+        }
+      ]
+    },
+    {
+      "id": "device",
+      "title": "移动执行与人工协同",
+      "desc": "设备端按租约领取类型明确的动作。对外动作需同时解析业务开关和设备开关，人工接管后原执行租约失效。",
+      "flags": [
+        {
+          "key": "device.pool",
+          "label": "设备池",
+          "kind": "adapter",
+          "gates": [
+            "E"
+          ],
+          "requires": [],
+          "detail": "登记自有设备、健康状态和可执行应用"
+        },
+        {
+          "key": "device.run",
+          "label": "设备任务",
+          "kind": "device",
+          "gates": [
+            "E"
+          ],
+          "requires": [
+            "device.pool"
+          ],
+          "detail": "按设备与账号互斥领取任务"
+        },
+        {
+          "key": "device.sync",
+          "label": "移动端读取",
+          "kind": "read",
+          "gates": [
+            "E",
+            "R"
+          ],
+          "requires": [
+            "device.pool"
+          ],
+          "detail": "采集允许读取的业务回执和账号状态"
+        },
+        {
+          "key": "device.post",
+          "label": "移动端发布",
+          "kind": "device",
+          "gates": [
+            "E",
+            "P"
+          ],
+          "requires": [
+            "device.run",
+            "publish.post"
+          ],
+          "detail": "按已选账号投递内容并回传平台结果"
+        },
+        {
+          "key": "device.reply",
+          "label": "移动端回复",
+          "kind": "device",
+          "gates": [
+            "E",
+            "D"
+          ],
+          "requires": [
+            "device.run",
+            "publish.dm"
+          ],
+          "detail": "在有效会话内发送指定消息"
+        },
+        {
+          "key": "device.group",
+          "label": "群组任务",
+          "kind": "device",
+          "gates": [
+            "E",
+            "D"
+          ],
+          "requires": [
+            "device.run",
+            "publish.group"
+          ],
+          "detail": "按授权范围执行社群通知"
+        },
+        {
+          "key": "device.sop",
+          "label": "跟进流程",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "把移动任务、人工回访和超时分支排成流程"
+        },
+        {
+          "key": "device.assist",
+          "label": "接管工作台",
+          "kind": "view",
+          "gates": [],
+          "requires": [],
+          "detail": "展示待接管任务、失败原因和处理记录"
+        },
+        {
+          "key": "device.proof",
+          "label": "回执归档",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "按需脱敏留存结果截图或异常证据"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "title": "效果分析与经营报表",
+      "desc": "每项指标都展示时间窗、去重单位、分母与数据新鲜度。停止一张报表不会改写其引用的原始业务记录。",
+      "flags": [
+        {
+          "key": "report.funnel",
+          "label": "获客漏斗",
+          "kind": "view",
+          "gates": [],
+          "requires": [],
+          "detail": "展示发现、匹配、有效、跟进、赢单各阶段"
+        },
+        {
+          "key": "report.attribution",
+          "label": "渠道归因",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "按首触、末触或分数分配计算订单贡献"
+        },
+        {
+          "key": "report.revenue",
+          "label": "收入看板",
+          "kind": "view",
+          "gates": [],
+          "requires": [],
+          "detail": "按币种与退款状态核算实收"
+        },
+        {
+          "key": "report.roi",
+          "label": "投入产出",
+          "kind": "view",
+          "gates": [],
+          "requires": [],
+          "detail": "按渠道分析获客成本、广告回报与增量利润"
+        },
+        {
+          "key": "report.quality",
+          "label": "筛选质量",
+          "kind": "view",
+          "gates": [],
+          "requires": [],
+          "detail": "对比不同规则版本的准确率、召回与成本"
+        },
+        {
+          "key": "report.content",
+          "label": "内容复盘",
+          "kind": "view",
+          "gates": [],
+          "requires": [],
+          "detail": "按母版、渠道与发布时间对比表现"
+        },
+        {
+          "key": "report.digest",
+          "label": "定期报告",
+          "kind": "flow",
+          "gates": [],
+          "requires": [],
+          "detail": "生成日、周、月摘要和销售待办"
+        },
+        {
+          "key": "report.notify",
+          "label": "团队通知",
+          "kind": "write",
+          "gates": [
+            "X"
+          ],
+          "requires": [],
+          "detail": "按订阅人将脱敏摘要推送到已配置内部渠道"
+        },
+        {
+          "key": "report.export",
+          "label": "数据导出",
+          "kind": "write",
+          "gates": [
+            "X"
+          ],
+          "requires": [],
+          "detail": "生成授权范围内的掩码文件和下载记录"
+        },
+        {
+          "key": "report.feedback",
+          "label": "反馈学习",
+          "kind": "calc",
+          "gates": [],
+          "requires": [],
+          "detail": "基于已复核样本对比模型及评分调整"
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "title": "外部系统与插件",
+      "desc": "业务对象使用自有稳定编号。外部服务可独立替换，以版本化事件和外部映射表交换数据，失联保留本地进度。",
+      "flags": [
+        {
+          "key": "bridge.crm",
+          "label": "外部 CRM",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "同步企业、线索、机会及其外部编号"
+        },
+        {
+          "key": "bridge.erp",
+          "label": "订单与库存",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "交换商品、价格、报价、订单与退款信息"
+        },
+        {
+          "key": "bridge.mautic",
+          "label": "Mautic 适配",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "映射联系人、分群与营销活动回执"
+        },
+        {
+          "key": "bridge.langflow",
+          "label": "Langflow 适配",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "将批准的流程版本作为受控推理节点"
+        },
+        {
+          "key": "bridge.weknora",
+          "label": "WeKnora 适配",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "按知识库与文档权限查询证据"
+        },
+        {
+          "key": "bridge.sondara",
+          "label": "Sondara 适配",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "映射客户研究与商机数据，支持文件交换"
+        },
+        {
+          "key": "bridge.chat",
+          "label": "客服适配",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "连接 ChatterMate 等独立客服服务"
+        },
+        {
+          "key": "bridge.webhook",
+          "label": "事件外送",
+          "kind": "write",
+          "gates": [
+            "X"
+          ],
+          "requires": [],
+          "detail": "按目标筛选和投递签名事件"
+        },
+        {
+          "key": "bridge.im",
+          "label": "团队协同",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "按工作区配置飞书、企微、钉钉或其他收件端"
+        },
+        {
+          "key": "bridge.plugin",
+          "label": "自定义插件",
+          "kind": "adapter",
+          "gates": [
+            "R"
+          ],
+          "requires": [],
+          "detail": "注册来源、动作、模型和分析提供方"
+        },
+        {
+          "key": "bridge.sync",
+          "label": "外部写回",
+          "kind": "write",
+          "gates": [
+            "X"
+          ],
+          "requires": [],
+          "detail": "落实逐字段主写方与冲突检查"
+        }
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "all",
+      "label": "全功能",
+      "enabled": [
+        "source.file",
+        "source.hook",
+        "source.form",
+        "source.rss",
+        "source.web",
+        "source.search",
+        "source.buyer",
+        "source.vendor",
+        "source.firm",
+        "source.forum",
+        "source.mail",
+        "source.change",
+        "channel.xhs",
+        "channel.douyin",
+        "channel.kuaishou",
+        "channel.bili",
+        "channel.weibo",
+        "channel.zhihu",
+        "channel.wechat",
+        "channel.channels",
+        "channel.wecom",
+        "channel.tiktok",
+        "channel.x",
+        "channel.instagram",
+        "channel.facebook",
+        "channel.youtube",
+        "channel.toutiao",
+        "channel.juejin",
+        "channel.linkedin",
+        "listen.query",
+        "listen.author",
+        "listen.link",
+        "listen.comments",
+        "listen.replies",
+        "listen.media",
+        "listen.live",
+        "listen.heat",
+        "listen.metrics",
+        "listen.watch",
+        "listen.history",
+        "insight.search",
+        "insight.topics",
+        "insight.terms",
+        "insight.mood",
+        "insight.spike",
+        "insight.rival",
+        "insight.creator",
+        "insight.market",
+        "insight.gap",
+        "insight.timeline",
+        "kb.products",
+        "kb.icp",
+        "kb.docs",
+        "kb.fact",
+        "kb.lexical",
+        "kb.vector",
+        "kb.hybrid",
+        "kb.graph",
+        "kb.wiki",
+        "kb.compare",
+        "kb.rights",
+        "ai.router",
+        "ai.remote",
+        "ai.local",
+        "ai.extract",
+        "ai.ocr",
+        "ai.asr",
+        "ai.templates",
+        "ai.agents",
+        "ai.tools",
+        "ai.eval",
+        "ai.cache",
+        "lead.radar",
+        "lead.comment",
+        "lead.role",
+        "lead.filters",
+        "lead.match",
+        "lead.score",
+        "lead.enrich",
+        "lead.merge",
+        "lead.autopool",
+        "lead.assign",
+        "lead.brief",
+        "lead.script",
+        "crm.account",
+        "crm.people",
+        "crm.deal",
+        "crm.task",
+        "crm.meeting",
+        "crm.quote",
+        "crm.contract",
+        "crm.renew",
+        "crm.segment",
+        "crm.lifecycle",
+        "crm.forecast",
+        "chat.widget",
+        "chat.inbox",
+        "chat.answer",
+        "chat.reply",
+        "chat.capture",
+        "chat.guide",
+        "chat.handoff",
+        "chat.summary",
+        "chat.faq",
+        "chat.sla",
+        "chat.translate",
+        "studio.plan",
+        "studio.persona",
+        "studio.copy",
+        "studio.image",
+        "studio.script",
+        "studio.video",
+        "studio.cut",
+        "studio.voice",
+        "studio.avatar",
+        "studio.localize",
+        "studio.library",
+        "studio.variants",
+        "publish.matrix",
+        "publish.calendar",
+        "publish.review",
+        "publish.post",
+        "publish.schedule",
+        "publish.batch",
+        "publish.reply",
+        "publish.dm",
+        "publish.group",
+        "publish.moments",
+        "publish.moderate",
+        "publish.reconcile",
+        "journey.page",
+        "journey.segment",
+        "journey.canvas",
+        "journey.nurture",
+        "journey.email",
+        "journey.sms",
+        "journey.push",
+        "journey.wecom",
+        "journey.test",
+        "journey.reward",
+        "journey.winback",
+        "ads.account",
+        "ads.plan",
+        "ads.audience",
+        "ads.launch",
+        "ads.adjust",
+        "ads.lead",
+        "ads.spend",
+        "ads.conversion",
+        "ads.optimize",
+        "ads.pause",
+        "geo.bank",
+        "geo.probe",
+        "geo.mention",
+        "geo.rank",
+        "geo.citation",
+        "geo.share",
+        "geo.accuracy",
+        "geo.brief",
+        "geo.retest",
+        "geo.referral",
+        "flow.builder",
+        "flow.run",
+        "flow.timer",
+        "flow.event",
+        "flow.approval",
+        "flow.replay",
+        "flow.mcp",
+        "flow.command",
+        "flow.templates",
+        "flow.test",
+        "device.pool",
+        "device.run",
+        "device.sync",
+        "device.post",
+        "device.reply",
+        "device.group",
+        "device.sop",
+        "device.assist",
+        "device.proof",
+        "report.funnel",
+        "report.attribution",
+        "report.revenue",
+        "report.roi",
+        "report.quality",
+        "report.content",
+        "report.digest",
+        "report.notify",
+        "report.export",
+        "report.feedback",
+        "bridge.crm",
+        "bridge.erp",
+        "bridge.mautic",
+        "bridge.langflow",
+        "bridge.weknora",
+        "bridge.sondara",
+        "bridge.chat",
+        "bridge.webhook",
+        "bridge.im",
+        "bridge.plugin",
+        "bridge.sync"
+      ]
+    },
+    {
+      "id": "local",
+      "label": "本地分析",
+      "enabled": [
+        "source.file",
+        "source.form",
+        "insight.search",
+        "insight.topics",
+        "insight.terms",
+        "insight.mood",
+        "insight.spike",
+        "insight.rival",
+        "insight.creator",
+        "insight.market",
+        "insight.gap",
+        "insight.timeline",
+        "kb.products",
+        "kb.icp",
+        "kb.docs",
+        "kb.fact",
+        "kb.lexical",
+        "kb.vector",
+        "kb.hybrid",
+        "kb.graph",
+        "kb.wiki",
+        "kb.compare",
+        "kb.rights",
+        "ai.local",
+        "ai.extract",
+        "ai.ocr",
+        "ai.asr",
+        "ai.eval",
+        "lead.radar",
+        "lead.comment",
+        "lead.role",
+        "lead.filters",
+        "lead.match",
+        "lead.score",
+        "lead.merge",
+        "lead.autopool",
+        "lead.assign",
+        "lead.brief",
+        "lead.script",
+        "crm.account",
+        "crm.people",
+        "crm.deal",
+        "crm.task",
+        "crm.meeting",
+        "crm.quote",
+        "crm.contract",
+        "crm.renew",
+        "crm.segment",
+        "crm.lifecycle",
+        "crm.forecast",
+        "report.funnel",
+        "report.quality",
+        "report.digest"
+      ]
+    },
+    {
+      "id": "prospect",
+      "label": "主动获客",
+      "enabled": [
+        "source.file",
+        "source.hook",
+        "source.form",
+        "source.rss",
+        "source.web",
+        "source.search",
+        "source.buyer",
+        "source.vendor",
+        "source.firm",
+        "source.forum",
+        "source.mail",
+        "source.change",
+        "channel.xhs",
+        "channel.douyin",
+        "channel.kuaishou",
+        "channel.zhihu",
+        "listen.query",
+        "listen.author",
+        "listen.link",
+        "listen.comments",
+        "listen.replies",
+        "listen.media",
+        "listen.live",
+        "listen.heat",
+        "listen.metrics",
+        "listen.watch",
+        "listen.history",
+        "insight.search",
+        "insight.topics",
+        "insight.terms",
+        "insight.mood",
+        "insight.spike",
+        "insight.rival",
+        "insight.creator",
+        "insight.market",
+        "insight.gap",
+        "insight.timeline",
+        "kb.products",
+        "kb.icp",
+        "kb.docs",
+        "kb.fact",
+        "kb.lexical",
+        "kb.vector",
+        "kb.hybrid",
+        "kb.graph",
+        "kb.wiki",
+        "kb.compare",
+        "kb.rights",
+        "ai.router",
+        "ai.remote",
+        "ai.local",
+        "ai.extract",
+        "ai.ocr",
+        "ai.asr",
+        "ai.templates",
+        "ai.agents",
+        "ai.tools",
+        "ai.eval",
+        "ai.cache",
+        "lead.radar",
+        "lead.comment",
+        "lead.role",
+        "lead.filters",
+        "lead.match",
+        "lead.score",
+        "lead.enrich",
+        "lead.merge",
+        "lead.autopool",
+        "lead.assign",
+        "lead.brief",
+        "lead.script",
+        "crm.account",
+        "crm.people",
+        "crm.deal",
+        "crm.task",
+        "crm.meeting",
+        "crm.quote",
+        "crm.contract",
+        "crm.renew",
+        "crm.segment",
+        "crm.lifecycle",
+        "crm.forecast",
+        "flow.run",
+        "flow.timer",
+        "flow.event",
+        "report.funnel",
+        "report.attribution",
+        "report.revenue",
+        "report.roi",
+        "report.quality",
+        "report.content",
+        "report.digest",
+        "report.notify",
+        "report.export",
+        "report.feedback",
+        "bridge.im"
+      ]
+    },
+    {
+      "id": "content",
+      "label": "矩阵运营",
+      "enabled": [
+        "channel.xhs",
+        "channel.douyin",
+        "channel.kuaishou",
+        "channel.bili",
+        "channel.weibo",
+        "channel.zhihu",
+        "channel.wechat",
+        "channel.channels",
+        "channel.wecom",
+        "channel.tiktok",
+        "channel.x",
+        "channel.instagram",
+        "channel.facebook",
+        "channel.youtube",
+        "channel.toutiao",
+        "channel.juejin",
+        "channel.linkedin",
+        "listen.query",
+        "listen.author",
+        "listen.link",
+        "listen.comments",
+        "listen.replies",
+        "listen.media",
+        "listen.live",
+        "listen.heat",
+        "listen.metrics",
+        "listen.watch",
+        "listen.history",
+        "insight.search",
+        "insight.topics",
+        "insight.terms",
+        "insight.mood",
+        "insight.spike",
+        "insight.rival",
+        "insight.creator",
+        "insight.market",
+        "insight.gap",
+        "insight.timeline",
+        "kb.products",
+        "kb.icp",
+        "kb.docs",
+        "kb.fact",
+        "kb.lexical",
+        "kb.vector",
+        "kb.hybrid",
+        "kb.graph",
+        "kb.wiki",
+        "kb.compare",
+        "kb.rights",
+        "ai.router",
+        "ai.remote",
+        "ai.local",
+        "ai.extract",
+        "ai.ocr",
+        "ai.asr",
+        "ai.templates",
+        "ai.agents",
+        "ai.tools",
+        "ai.eval",
+        "ai.cache",
+        "studio.plan",
+        "studio.persona",
+        "studio.copy",
+        "studio.image",
+        "studio.script",
+        "studio.video",
+        "studio.cut",
+        "studio.voice",
+        "studio.avatar",
+        "studio.localize",
+        "studio.library",
+        "studio.variants",
+        "publish.matrix",
+        "publish.calendar",
+        "publish.review",
+        "publish.post",
+        "publish.schedule",
+        "publish.batch",
+        "publish.reply",
+        "publish.dm",
+        "publish.group",
+        "publish.moments",
+        "publish.moderate",
+        "publish.reconcile",
+        "journey.page",
+        "journey.segment",
+        "journey.canvas",
+        "journey.nurture",
+        "journey.email",
+        "journey.sms",
+        "journey.push",
+        "journey.wecom",
+        "journey.test",
+        "journey.reward",
+        "journey.winback",
+        "ads.account",
+        "ads.plan",
+        "ads.audience",
+        "ads.launch",
+        "ads.adjust",
+        "ads.lead",
+        "ads.spend",
+        "ads.conversion",
+        "ads.optimize",
+        "ads.pause",
+        "flow.run",
+        "flow.timer",
+        "flow.event",
+        "flow.approval",
+        "report.funnel",
+        "report.attribution",
+        "report.revenue",
+        "report.roi",
+        "report.quality",
+        "report.content",
+        "report.digest",
+        "report.notify",
+        "report.export",
+        "report.feedback",
+        "bridge.im"
+      ]
+    },
+    {
+      "id": "sales",
+      "label": "客服销售",
+      "enabled": [
+        "source.hook",
+        "source.form",
+        "source.mail",
+        "channel.wechat",
+        "channel.wecom",
+        "kb.products",
+        "kb.icp",
+        "kb.docs",
+        "kb.fact",
+        "kb.lexical",
+        "kb.vector",
+        "kb.hybrid",
+        "kb.graph",
+        "kb.wiki",
+        "kb.compare",
+        "kb.rights",
+        "ai.router",
+        "ai.remote",
+        "ai.local",
+        "ai.extract",
+        "ai.ocr",
+        "ai.asr",
+        "ai.templates",
+        "ai.agents",
+        "ai.tools",
+        "ai.eval",
+        "ai.cache",
+        "lead.radar",
+        "lead.comment",
+        "lead.role",
+        "lead.filters",
+        "lead.match",
+        "lead.score",
+        "lead.enrich",
+        "lead.merge",
+        "lead.autopool",
+        "lead.assign",
+        "lead.brief",
+        "lead.script",
+        "crm.account",
+        "crm.people",
+        "crm.deal",
+        "crm.task",
+        "crm.meeting",
+        "crm.quote",
+        "crm.contract",
+        "crm.renew",
+        "crm.segment",
+        "crm.lifecycle",
+        "crm.forecast",
+        "chat.widget",
+        "chat.inbox",
+        "chat.answer",
+        "chat.reply",
+        "chat.capture",
+        "chat.guide",
+        "chat.handoff",
+        "chat.summary",
+        "chat.faq",
+        "chat.sla",
+        "chat.translate",
+        "journey.page",
+        "journey.segment",
+        "journey.canvas",
+        "journey.nurture",
+        "journey.email",
+        "journey.sms",
+        "journey.push",
+        "journey.wecom",
+        "journey.test",
+        "journey.reward",
+        "journey.winback",
+        "report.funnel",
+        "report.attribution",
+        "report.revenue",
+        "report.roi",
+        "report.quality",
+        "report.content",
+        "report.digest",
+        "report.notify",
+        "report.export",
+        "report.feedback",
+        "bridge.erp",
+        "bridge.im",
+        "bridge.sync"
+      ]
+    },
+    {
+      "id": "geo",
+      "label": "品牌监测",
+      "enabled": [
+        "source.rss",
+        "insight.search",
+        "insight.topics",
+        "insight.terms",
+        "insight.mood",
+        "insight.spike",
+        "insight.rival",
+        "insight.creator",
+        "insight.market",
+        "insight.gap",
+        "insight.timeline",
+        "kb.products",
+        "kb.icp",
+        "kb.docs",
+        "kb.fact",
+        "kb.lexical",
+        "kb.vector",
+        "kb.hybrid",
+        "kb.graph",
+        "kb.wiki",
+        "kb.compare",
+        "kb.rights",
+        "ai.router",
+        "ai.remote",
+        "ai.local",
+        "ai.extract",
+        "ai.ocr",
+        "ai.asr",
+        "ai.templates",
+        "ai.agents",
+        "ai.tools",
+        "ai.eval",
+        "ai.cache",
+        "studio.plan",
+        "studio.persona",
+        "studio.copy",
+        "studio.image",
+        "studio.script",
+        "studio.video",
+        "studio.cut",
+        "studio.voice",
+        "studio.avatar",
+        "studio.localize",
+        "studio.library",
+        "studio.variants",
+        "geo.bank",
+        "geo.probe",
+        "geo.mention",
+        "geo.rank",
+        "geo.citation",
+        "geo.share",
+        "geo.accuracy",
+        "geo.brief",
+        "geo.retest",
+        "geo.referral",
+        "flow.run",
+        "flow.timer",
+        "report.content",
+        "report.digest"
+      ]
+    },
+    {
+      "id": "off",
+      "label": "全部关闭",
+      "enabled": []
+    }
+  ],
+  "semantics": {
+    "requires": "全部静态前置同时成立。运行时另解析账号、数据、动作权限和预算。",
+    "model_provider_any": [
+      "ai.local",
+      "ai.remote"
+    ],
+    "pause_dispatch_kinds": [
+      "write",
+      "device"
+    ],
+    "pause_egress_gate": "X",
+    "activation": "仅用于配置预览，模拟权限不代表真实授权。"
+  },
+  "projects": [
+    {
+      "id": "p1",
+      "name": "Sondara",
+      "url": "https://github.com/huangheng-dev/Sondara",
+      "pattern": "企业雷达与收入归因",
+      "idea": "围绕企业、需求、商机和收入串联来源。",
+      "approach": "自建管道，外部记录用映射表交换。",
+      "keys": [
+        "lead.radar",
+        "lead.enrich",
+        "lead.score",
+        "crm.deal",
+        "report.attribution",
+        "report.revenue",
+        "bridge.sondara"
+      ],
+      "accept": "同一企业两次采购分两笔商机，一笔回款只计一次。"
+    },
+    {
+      "id": "p2",
+      "name": "OpenMediaCrawl",
+      "url": "https://github.com/Tommyapi/OpenMediaCrawl",
+      "pattern": "跨平台采集与断点续传",
+      "idea": "作品、创作者、一级与二级评论分层读取。",
+      "approach": "统一适配器，按平台验证能力与游标。",
+      "keys": [
+        "channel.xhs",
+        "channel.douyin",
+        "channel.kuaishou",
+        "listen.query",
+        "listen.link",
+        "listen.author",
+        "listen.comments",
+        "listen.replies",
+        "listen.history"
+      ],
+      "accept": "重读同一页后，回复仍挂在原评论下且数量不增加。"
+    },
+    {
+      "id": "p3",
+      "name": "OPC 评论线索雷达",
+      "url": "https://github.com/yuanjian068yuan/opc-comment-lead-radar",
+      "pattern": "评论识别与线索战报",
+      "idea": "用产品描述找买方，附原句和跟进建议。",
+      "approach": "本地存储全部获准结果，可独立导出。",
+      "keys": [
+        "lead.comment",
+        "lead.role",
+        "lead.brief",
+        "lead.script",
+        "report.export"
+      ],
+      "accept": "无需登录外部线索库即可查阅已导入样本的完整证据。"
+    },
+    {
+      "id": "p4",
+      "name": "ChatterMate",
+      "url": "https://github.com/chattermate/chattermate.chat",
+      "pattern": "全渠道客服与留资",
+      "idea": "共用收件箱、知识回答、意向识别和人工接管。",
+      "approach": "自有会话状态，可接外部客服。",
+      "keys": [
+        "chat.widget",
+        "chat.inbox",
+        "chat.answer",
+        "chat.capture",
+        "chat.handoff",
+        "chat.faq",
+        "bridge.chat"
+      ],
+      "accept": "人工接管生效后，排队中的自动回复不会送出。"
+    },
+    {
+      "id": "p5",
+      "name": "OpenGEO",
+      "url": "https://github.com/cangqiaoGEO/opengeo-platform",
+      "pattern": "AI 推荐与引用监测",
+      "idea": "同题多引擎比较，定位引用和品牌描述缺口。",
+      "approach": "独立测量样本，关联后续内容与访问。",
+      "keys": [
+        "geo.bank",
+        "geo.probe",
+        "geo.rank",
+        "geo.citation",
+        "geo.accuracy",
+        "geo.retest",
+        "geo.referral"
+      ],
+      "accept": "固定问题复测能定位原回答，品牌提及不增加客户数。"
+    },
+    {
+      "id": "p6",
+      "name": "Easel",
+      "url": "https://github.com/ZJU-REAL/Easel",
+      "pattern": "多媒体创作与复盘",
+      "idea": "从热点研究、选题、分镜到多平台分发与分析。",
+      "approach": "素材与内容有谱系，逐账号对账。",
+      "keys": [
+        "insight.gap",
+        "studio.plan",
+        "studio.copy",
+        "studio.image",
+        "studio.video",
+        "studio.cut",
+        "studio.variants",
+        "publish.batch",
+        "report.content"
+      ],
+      "accept": "一份母版派生三条内容，仅失败的账号可以重新提交。"
+    },
+    {
+      "id": "p7",
+      "name": "IMAI.WORK",
+      "url": "https://github.com/imaiwork/IMAI.WORK-AI-Phone",
+      "pattern": "移动执行与人机协同",
+      "idea": "设备任务、移动发布、社群运营和销售跟进。",
+      "approach": "设备端按契约独立实现，实机验证。",
+      "keys": [
+        "device.pool",
+        "device.run",
+        "device.post",
+        "device.reply",
+        "device.group",
+        "device.assist",
+        "device.sop",
+        "studio.avatar"
+      ],
+      "accept": "设备离线时不得同时将同一发送转给另一设备。"
+    },
+    {
+      "id": "p8",
+      "name": "Langflow",
+      "url": "https://github.com/langflow-ai/langflow",
+      "pattern": "可视化 AI 处理图",
+      "idea": "以输入、处理、输出端口组合模型与工具。",
+      "approach": "提供原生图和受控外部流程节点。",
+      "keys": [
+        "flow.builder",
+        "flow.run",
+        "ai.router",
+        "ai.tools",
+        "flow.mcp",
+        "bridge.langflow"
+      ],
+      "accept": "替换模型节点并回放同一输入，可比对输出差异。"
+    },
+    {
+      "id": "p9",
+      "name": "Mautic",
+      "url": "https://github.com/mautic/mautic",
+      "pattern": "分群与营销旅程",
+      "idea": "用表单、分群、判断、等待和动作持续培育。",
+      "approach": "内建旅程，外接时明确唯一执行方。",
+      "keys": [
+        "crm.segment",
+        "journey.canvas",
+        "journey.nurture",
+        "journey.email",
+        "journey.test",
+        "bridge.mautic"
+      ],
+      "accept": "客户下单或退订后，排队中的培育消息被取消。"
+    },
+    {
+      "id": "p10",
+      "name": "MediaCrawler",
+      "url": "https://github.com/NanmiCoder/MediaCrawler",
+      "pattern": "多来源工程经验",
+      "idea": "多平台采集的工程经验，按站点隔离任务。",
+      "approach": "原仓库已停维，仅保留设计思路。",
+      "keys": [
+        "source.change",
+        "listen.watch",
+        "listen.history",
+        "channel.bili",
+        "channel.weibo",
+        "channel.zhihu"
+      ],
+      "accept": "单站插件失效时其他来源的游标照常推进。"
+    },
+    {
+      "id": "p11",
+      "name": "AI Growth Ops",
+      "url": "https://github.com/hyperMoss/geiwokehu",
+      "pattern": "本地经营工作台",
+      "idea": "串起获客计划、素材、账号状态、发布和复盘。",
+      "approach": "单机独立构建，替换受限采集组件。",
+      "keys": [
+        "source.file",
+        "ai.local",
+        "lead.filters",
+        "studio.library",
+        "publish.matrix",
+        "report.funnel"
+      ],
+      "accept": "部分采集失败时显示保留数量和可恢复步骤。"
+    },
+    {
+      "id": "p12",
+      "name": "小贝 Xiaobei",
+      "url": "https://github.com/TeamWiseFlow/xiaobei",
+      "pattern": "多角色运营与自然语言",
+      "idea": "用对话形成计划，分派研究、创作与复盘。",
+      "approach": "按角色契约独立设计，核查附加条款。",
+      "keys": [
+        "flow.command",
+        "ai.agents",
+        "flow.approval",
+        "flow.templates",
+        "publish.moments",
+        "report.feedback"
+      ],
+      "accept": "自然语言生成可检查计划，无法绕开被关闭的节点。"
+    },
+    {
+      "id": "p13",
+      "name": "XHS Sentinel",
+      "url": "https://github.com/An-idd/xhs-sentinel",
+      "pattern": "持续舆情与语义检索",
+      "idea": "定时监控、情绪、话题词云及语义查找。",
+      "approach": "自行实现分析模块，不打包研究代码。",
+      "keys": [
+        "listen.watch",
+        "insight.mood",
+        "insight.search",
+        "insight.terms",
+        "insight.topics",
+        "insight.spike"
+      ],
+      "accept": "能区分故障投诉与采购需求，预警可回看原样本。"
+    },
+    {
+      "id": "p14",
+      "name": "WeKnora",
+      "url": "https://github.com/Tencent/WeKnora",
+      "pattern": "文档问答与证据检索",
+      "idea": "解析资料，融合检索、知识图谱与专题知识。",
+      "approach": "原生事实模型加可替换知识库连接器。",
+      "keys": [
+        "kb.docs",
+        "kb.fact",
+        "kb.lexical",
+        "kb.vector",
+        "kb.hybrid",
+        "kb.graph",
+        "kb.wiki",
+        "bridge.weknora"
+      ],
+      "accept": "旧资料失效后，检索缓存与新生成稿不再采用旧参数。"
+    }
+  ]
+}
