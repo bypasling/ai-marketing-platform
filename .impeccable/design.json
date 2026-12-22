@@ -1,0 +1,524 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T15:05:17+08:00",
+  "title": "Design System: AI 智能营销与获客系统",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "主操作青绿",
+        "canonical": "#08695f",
+        "tonalRamp": [
+          "oklch(15% 0.0195 183.36)",
+          "oklch(26% 0.0439 183.36)",
+          "oklch(38% 0.0642 183.36)",
+          "oklch(49% 0.0780 183.36)",
+          "oklch(61% 0.0812 183.36)",
+          "oklch(72% 0.0699 183.36)",
+          "oklch(84% 0.0479 183.36)",
+          "oklch(95% 0.0162 183.36)"
+        ]
+      },
+      "hover": {
+        "role": "primary",
+        "displayName": "悬停深青",
+        "canonical": "#06584f",
+        "tonalRamp": [
+          "oklch(15% 0.0172 182.80)",
+          "oklch(26% 0.0388 182.80)",
+          "oklch(38% 0.0568 182.80)",
+          "oklch(49% 0.0690 182.80)",
+          "oklch(61% 0.0719 182.80)",
+          "oklch(72% 0.0618 182.80)",
+          "oklch(84% 0.0424 182.80)",
+          "oklch(95% 0.0144 182.80)"
+        ]
+      },
+      "mint": {
+        "role": "primary",
+        "displayName": "提示薄荷绿",
+        "canonical": "#def1eb",
+        "tonalRamp": [
+          "oklch(15% 0.0052 174.99)",
+          "oklch(26% 0.0116 174.99)",
+          "oklch(38% 0.0170 174.99)",
+          "oklch(49% 0.0207 174.99)",
+          "oklch(61% 0.0216 174.99)",
+          "oklch(72% 0.0185 174.99)",
+          "oklch(84% 0.0127 174.99)",
+          "oklch(95% 0.0043 174.99)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "正文深墨青",
+        "canonical": "#132e39",
+        "tonalRamp": [
+          "oklch(15% 0.0092 227.09)",
+          "oklch(26% 0.0208 227.09)",
+          "oklch(38% 0.0304 227.09)",
+          "oklch(49% 0.0369 227.09)",
+          "oklch(61% 0.0385 227.09)",
+          "oklch(72% 0.0331 227.09)",
+          "oklch(84% 0.0227 227.09)",
+          "oklch(95% 0.0077 227.09)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "说明灰蓝",
+        "canonical": "#526974",
+        "tonalRamp": [
+          "oklch(15% 0.0078 228.67)",
+          "oklch(26% 0.0175 228.67)",
+          "oklch(38% 0.0257 228.67)",
+          "oklch(49% 0.0312 228.67)",
+          "oklch(61% 0.0325 228.67)",
+          "oklch(72% 0.0279 228.67)",
+          "oklch(84% 0.0192 228.67)",
+          "oklch(95% 0.0065 228.67)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "页面浅灰",
+        "canonical": "#f4f7f7",
+        "tonalRamp": [
+          "oklch(15% 0.0008 197.10)",
+          "oklch(26% 0.0017 197.10)",
+          "oklch(38% 0.0025 197.10)",
+          "oklch(49% 0.0031 197.10)",
+          "oklch(61% 0.0032 197.10)",
+          "oklch(72% 0.0027 197.10)",
+          "oklch(84% 0.0019 197.10)",
+          "oklch(95% 0.0006 197.10)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "工作面白",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.00)",
+          "oklch(26% 0.0000 0.00)",
+          "oklch(38% 0.0000 0.00)",
+          "oklch(49% 0.0000 0.00)",
+          "oklch(61% 0.0000 0.00)",
+          "oklch(72% 0.0000 0.00)",
+          "oklch(84% 0.0000 0.00)",
+          "oklch(95% 0.0000 0.00)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "外框灰",
+        "canonical": "#d7e2e4",
+        "tonalRamp": [
+          "oklch(15% 0.0029 209.80)",
+          "oklch(26% 0.0066 209.80)",
+          "oklch(38% 0.0096 209.80)",
+          "oklch(49% 0.0117 209.80)",
+          "oklch(61% 0.0122 209.80)",
+          "oklch(72% 0.0104 209.80)",
+          "oklch(84% 0.0072 209.80)",
+          "oklch(95% 0.0024 209.80)"
+        ]
+      },
+      "hair": {
+        "role": "neutral",
+        "displayName": "行分隔灰",
+        "canonical": "#e7eeef",
+        "tonalRamp": [
+          "oklch(15% 0.0018 207.14)",
+          "oklch(26% 0.0041 207.14)",
+          "oklch(38% 0.0060 207.14)",
+          "oklch(49% 0.0073 207.14)",
+          "oklch(61% 0.0076 207.14)",
+          "oklch(72% 0.0065 207.14)",
+          "oklch(84% 0.0045 207.14)",
+          "oklch(95% 0.0015 207.14)"
+        ]
+      },
+      "warm": {
+        "role": "warning",
+        "displayName": "依赖琥珀",
+        "canonical": "#935010",
+        "tonalRamp": [
+          "oklch(15% 0.0274 57.22)",
+          "oklch(26% 0.0616 57.22)",
+          "oklch(38% 0.0901 57.22)",
+          "oklch(49% 0.1095 57.22)",
+          "oklch(61% 0.1140 57.22)",
+          "oklch(72% 0.0981 57.22)",
+          "oklch(84% 0.0673 57.22)",
+          "oklch(95% 0.0228 57.22)"
+        ]
+      },
+      "danger": {
+        "role": "danger",
+        "displayName": "暂停砖红",
+        "canonical": "#a43a2b",
+        "tonalRamp": [
+          "oklch(15% 0.0344 30.77)",
+          "oklch(26% 0.0773 30.77)",
+          "oklch(38% 0.1131 30.77)",
+          "oklch(49% 0.1374 30.77)",
+          "oklch(61% 0.1431 30.77)",
+          "oklch(72% 0.1231 30.77)",
+          "oklch(84% 0.0844 30.77)",
+          "oklch(95% 0.0286 30.77)"
+        ]
+      },
+      "off": {
+        "role": "neutral",
+        "displayName": "关闭灰蓝",
+        "canonical": "#485e66",
+        "tonalRamp": [
+          "oklch(15% 0.0071 222.13)",
+          "oklch(26% 0.0160 222.13)",
+          "oklch(38% 0.0234 222.13)",
+          "oklch(49% 0.0284 222.13)",
+          "oklch(61% 0.0296 222.13)",
+          "oklch(72% 0.0254 222.13)",
+          "oklch(84% 0.0174 222.13)",
+          "oklch(95% 0.0059 222.13)"
+        ]
+      },
+      "save-bar": {
+        "role": "neutral",
+        "displayName": "草稿栏深青",
+        "canonical": "#123940",
+        "tonalRamp": [
+          "oklch(15% 0.0107 211.40)",
+          "oklch(26% 0.0242 211.40)",
+          "oklch(38% 0.0354 211.40)",
+          "oklch(49% 0.0430 211.40)",
+          "oklch(61% 0.0448 211.40)",
+          "oklch(72% 0.0385 211.40)",
+          "oklch(84% 0.0264 211.40)",
+          "oklch(95% 0.0090 211.40)"
+        ]
+      },
+      "save-action": {
+        "role": "primary",
+        "displayName": "草稿操作浅绿",
+        "canonical": "#baf0d8",
+        "tonalRamp": [
+          "oklch(15% 0.0154 165.99)",
+          "oklch(26% 0.0346 165.99)",
+          "oklch(38% 0.0507 165.99)",
+          "oklch(49% 0.0616 165.99)",
+          "oklch(61% 0.0641 165.99)",
+          "oklch(72% 0.0552 165.99)",
+          "oklch(84% 0.0378 165.99)",
+          "oklch(95% 0.0128 165.99)"
+        ]
+      },
+      "version-bg": {
+        "role": "neutral",
+        "displayName": "标记浅灰",
+        "canonical": "#edf3f4",
+        "tonalRamp": [
+          "oklch(15% 0.0016 208.78)",
+          "oklch(26% 0.0035 208.78)",
+          "oklch(38% 0.0052 208.78)",
+          "oklch(49% 0.0063 208.78)",
+          "oklch(61% 0.0065 208.78)",
+          "oklch(72% 0.0056 208.78)",
+          "oklch(84% 0.0039 208.78)",
+          "oklch(95% 0.0013 208.78)"
+        ]
+      },
+      "version-ink": {
+        "role": "neutral",
+        "displayName": "标记深灰",
+        "canonical": "#365b67",
+        "tonalRamp": [
+          "oklch(15% 0.0112 220.66)",
+          "oklch(26% 0.0252 220.66)",
+          "oklch(38% 0.0368 220.66)",
+          "oklch(49% 0.0447 220.66)",
+          "oklch(61% 0.0466 220.66)",
+          "oklch(72% 0.0401 220.66)",
+          "oklch(84% 0.0275 220.66)",
+          "oklch(95% 0.0093 220.66)"
+        ]
+      },
+      "nav-active": {
+        "role": "primary",
+        "displayName": "当前页浅绿",
+        "canonical": "#e8f5f0",
+        "tonalRamp": [
+          "oklch(15% 0.0037 171.05)",
+          "oklch(26% 0.0082 171.05)",
+          "oklch(38% 0.0120 171.05)",
+          "oklch(49% 0.0146 171.05)",
+          "oklch(61% 0.0152 171.05)",
+          "oklch(72% 0.0131 171.05)",
+          "oklch(84% 0.0090 171.05)",
+          "oklch(95% 0.0030 171.05)"
+        ]
+      },
+      "segment": {
+        "role": "neutral",
+        "displayName": "分段底灰",
+        "canonical": "#eef3f4",
+        "tonalRamp": [
+          "oklch(15% 0.0013 211.04)",
+          "oklch(26% 0.0030 211.04)",
+          "oklch(38% 0.0044 211.04)",
+          "oklch(49% 0.0053 211.04)",
+          "oklch(61% 0.0055 211.04)",
+          "oklch(72% 0.0047 211.04)",
+          "oklch(84% 0.0032 211.04)",
+          "oklch(95% 0.0011 211.04)"
+        ]
+      },
+      "danger-bg": {
+        "role": "danger",
+        "displayName": "暂停浅底",
+        "canonical": "#fff8f6",
+        "tonalRamp": [
+          "oklch(15% 0.0019 36.55)",
+          "oklch(26% 0.0043 36.55)",
+          "oklch(38% 0.0063 36.55)",
+          "oklch(49% 0.0077 36.55)",
+          "oklch(61% 0.0080 36.55)",
+          "oklch(72% 0.0069 36.55)",
+          "oklch(84% 0.0047 36.55)",
+          "oklch(95% 0.0016 36.55)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "键盘焦点青绿",
+        "canonical": "#26867e",
+        "tonalRamp": [
+          "oklch(15% 0.0209 186.88)",
+          "oklch(26% 0.0471 186.88)",
+          "oklch(38% 0.0689 186.88)",
+          "oklch(49% 0.0838 186.88)",
+          "oklch(61% 0.0873 186.88)",
+          "oklch(72% 0.0750 186.88)",
+          "oklch(84% 0.0515 186.88)",
+          "oklch(95% 0.0175 186.88)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "页面标题",
+        "purpose": "标明当前任务。"
+      },
+      "title": {
+        "displayName": "区块标题",
+        "purpose": "标出模块、对话框和表单。"
+      },
+      "feature": {
+        "displayName": "功能名称",
+        "purpose": "与说明和待保存标记并列。"
+      },
+      "body": {
+        "displayName": "正文",
+        "purpose": "统一中文字体和默认行距。"
+      },
+      "description": {
+        "displayName": "用途说明",
+        "purpose": "补充每项功能的用途。"
+      },
+      "button": {
+        "displayName": "通用按钮",
+        "purpose": "标明动作，导航和分段按钮单独调整。"
+      },
+      "label": {
+        "displayName": "字段标签",
+        "purpose": "置于表单控件上方。"
+      },
+      "small": {
+        "displayName": "辅助信息",
+        "purpose": "说明状态来源、操作者和时间。"
+      },
+      "version": {
+        "displayName": "版本与角色",
+        "purpose": "短标记中的版本号或成员角色。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "segment-selected",
+        "value": "0 1px 3px #102b3330",
+        "purpose": "突出三段按钮中的当前选择。"
+      },
+      {
+        "name": "save-bar",
+        "value": "0 10px 30px #12394035",
+        "purpose": "让固定草稿栏与列表分开。"
+      },
+      {
+        "name": "dialog",
+        "value": "0 18px 60px #0d293535",
+        "purpose": "在遮罩上突出原生对话框。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "button",
+        "value": "background 0.14s, color 0.14s, border-color 0.14s",
+        "purpose": "按钮背景、文字和边框变化。"
+      },
+      {
+        "name": "enter",
+        "value": "enter 0.18s ease-out",
+        "purpose": "打开对话框时从下方 5px 和透明度 0.3 进入。"
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "设置 prefers-reduced-motion 为 reduce 时关闭动画和过渡。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "1150px"
+      },
+      {
+        "name": "single-column",
+        "value": "940px"
+      },
+      {
+        "name": "mobile",
+        "value": "700px"
+      }
+    ],
+    "focusRings": [
+      {
+        "name": "focus-visible",
+        "value": "3px solid #26867e",
+        "offset": "3px",
+        "purpose": "键盘焦点。"
+      },
+      {
+        "name": "input-select",
+        "value": "2px solid var(--primary)",
+        "offset": "1px",
+        "purpose": "输入框和选择框焦点。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "主操作",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "在核对修改并填写原因后提交。",
+      "html": "<button type=\"button\" class=\"ds-btn ds-primary\">保存变更</button>",
+      "css": ":host{font:15px/1.55 'Microsoft YaHei UI','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif;font-synthesis:none;font-variant-numeric:tabular-nums;color:var(--ink,#132e39);color-scheme:light}.ds-btn{box-sizing:border-box;margin:0;font:inherit;font-size:13.95px;font-weight:550;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border:1px solid #cbd9dc;border-radius:8px;background:#fff;padding:8px 13px;min-height:39px;cursor:pointer;transition:background .14s,color .14s,border-color .14s}.ds-btn:enabled:hover{background:#eef5f5;border-color:#a3bebe}.ds-btn:enabled:active{background:#dcece9}.ds-btn:focus-visible{outline:3px solid #26867e;outline-offset:3px}.ds-btn:disabled{opacity:.54;cursor:default}.ds-btn svg{flex-shrink:0;vertical-align:middle}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none!important}}.ds-btn.ds-primary{background:var(--primary,#08695f);color:#fff;border-color:transparent}.ds-btn.ds-primary:enabled:hover{background:var(--hover,#06584f);border-color:transparent}.ds-btn.ds-primary:enabled:active{background:#054840}"
+    },
+    {
+      "name": "次操作",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "取消当前对话框操作。",
+      "html": "<button type=\"button\" class=\"ds-btn\">取消</button>",
+      "css": ":host{font:15px/1.55 'Microsoft YaHei UI','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif;font-synthesis:none;font-variant-numeric:tabular-nums;color:var(--ink,#132e39);color-scheme:light}.ds-btn{box-sizing:border-box;margin:0;font:inherit;font-size:13.95px;font-weight:550;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border:1px solid #cbd9dc;border-radius:8px;background:#fff;padding:8px 13px;min-height:39px;cursor:pointer;transition:background .14s,color .14s,border-color .14s}.ds-btn:enabled:hover{background:#eef5f5;border-color:#a3bebe}.ds-btn:enabled:active{background:#dcece9}.ds-btn:focus-visible{outline:3px solid #26867e;outline-offset:3px}.ds-btn:disabled{opacity:.54;cursor:default}.ds-btn svg{flex-shrink:0;vertical-align:middle}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none!important}}"
+    },
+    {
+      "name": "暂停确认",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "将暂停与普通的开关选择分开。",
+      "html": "<button type=\"button\" class=\"ds-btn ds-danger\">确认暂停</button>",
+      "css": ":host{font:15px/1.55 'Microsoft YaHei UI','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif;font-synthesis:none;font-variant-numeric:tabular-nums;color:var(--ink,#132e39);color-scheme:light}.ds-btn{box-sizing:border-box;margin:0;font:inherit;font-size:13.95px;font-weight:550;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border:1px solid #cbd9dc;border-radius:8px;background:#fff;padding:8px 13px;min-height:39px;cursor:pointer;transition:background .14s,color .14s,border-color .14s}.ds-btn:enabled:hover{background:#eef5f5;border-color:#a3bebe}.ds-btn:enabled:active{background:#dcece9}.ds-btn:focus-visible{outline:3px solid #26867e;outline-offset:3px}.ds-btn:disabled{opacity:.54;cursor:default}.ds-btn svg{flex-shrink:0;vertical-align:middle}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none!important}}.ds-btn.ds-danger{color:var(--danger,#a43a2b);background:#fff8f6;border-color:#f1c7be}.ds-btn.ds-danger:enabled:hover{background:#ffece6;border-color:#c28178}"
+    },
+    {
+      "name": "文字操作",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "筛选模式下回到当前模块。",
+      "html": "<button type=\"button\" class=\"ds-btn ds-text\">返回模块</button>",
+      "css": ":host{font:15px/1.55 'Microsoft YaHei UI','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif;font-synthesis:none;font-variant-numeric:tabular-nums;color:var(--ink,#132e39);color-scheme:light}.ds-btn{box-sizing:border-box;margin:0;font:inherit;font-size:13.95px;font-weight:550;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border:1px solid #cbd9dc;border-radius:8px;background:#fff;padding:8px 13px;min-height:39px;cursor:pointer;transition:background .14s,color .14s,border-color .14s}.ds-btn:enabled:hover{background:#eef5f5;border-color:#a3bebe}.ds-btn:enabled:active{background:#dcece9}.ds-btn:focus-visible{outline:3px solid #26867e;outline-offset:3px}.ds-btn:disabled{opacity:.54;cursor:default}.ds-btn svg{flex-shrink:0;vertical-align:middle}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none!important}}.ds-btn.ds-icon,.ds-btn.ds-text{padding:5px;border-color:transparent;background:transparent;min-height:34px;color:var(--muted,#526974)}.ds-btn.ds-icon{min-width:34px}.ds-btn.ds-text{color:var(--primary,#08695f)}.ds-btn.ds-icon:enabled:hover,.ds-btn.ds-text:enabled:hover{color:var(--primary,#08695f);background:var(--mint,#def1eb);border-color:transparent}.ds-text svg{width:16px;height:16px}"
+    },
+    {
+      "name": "关闭按钮",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "关闭对话框，按钮名称可供辅助技术读取。",
+      "html": "<button type=\"button\" class=\"ds-btn ds-icon\" aria-label=\"关闭对话框\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"></path><path d=\"m6 6 12 12\"></path></svg></button>",
+      "css": ":host{font:15px/1.55 'Microsoft YaHei UI','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif;font-synthesis:none;font-variant-numeric:tabular-nums;color:var(--ink,#132e39);color-scheme:light}.ds-btn{box-sizing:border-box;margin:0;font:inherit;font-size:13.95px;font-weight:550;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border:1px solid #cbd9dc;border-radius:8px;background:#fff;padding:8px 13px;min-height:39px;cursor:pointer;transition:background .14s,color .14s,border-color .14s}.ds-btn:enabled:hover{background:#eef5f5;border-color:#a3bebe}.ds-btn:enabled:active{background:#dcece9}.ds-btn:focus-visible{outline:3px solid #26867e;outline-offset:3px}.ds-btn:disabled{opacity:.54;cursor:default}.ds-btn svg{flex-shrink:0;vertical-align:middle}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none!important}}.ds-btn.ds-icon,.ds-btn.ds-text{padding:5px;border-color:transparent;background:transparent;min-height:34px;color:var(--muted,#526974)}.ds-btn.ds-icon{min-width:34px}.ds-btn.ds-text{color:var(--primary,#08695f)}.ds-btn.ds-icon:enabled:hover,.ds-btn.ds-text:enabled:hover{color:var(--primary,#08695f);background:var(--mint,#def1eb);border-color:transparent}.ds-text svg{width:16px;height:16px}"
+    },
+    {
+      "name": "变更原因",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "在预览下方填写变更原因。",
+      "html": "<label class=\"ds-label\">变更原因<input class=\"ds-input\" type=\"text\" maxlength=\"300\" required placeholder=\"简述原因，便于日后核对\"></label>",
+      "css": ":host{font:15px/1.55 'Microsoft YaHei UI','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif;font-synthesis:none;font-variant-numeric:tabular-nums;color:var(--ink,#132e39);color-scheme:light}.ds-label{display:block;font-weight:550;font-size:14.1px}.ds-input{box-sizing:border-box;display:block;margin:6px 0 0;width:100%;min-width:0;max-width:100%;min-height:39px;color:inherit;caret-color:var(--primary,#08695f);font:inherit;font-size:13.95px;font-weight:400;border:1px solid #cbd9dc;border-radius:8px;background:#fff;padding:10px 12px}.ds-input::placeholder{color:#657983}.ds-input:focus,.ds-input:focus-visible{outline:2px solid var(--primary,#08695f);outline-offset:1px}"
+    },
+    {
+      "name": "控制台导航",
+      "kind": "nav",
+      "refersTo": "nav-current",
+      "description": "标明当前页。变更记录仅在有读取权限时出现。",
+      "html": "<nav class=\"ds-nav\" aria-label=\"控制台\"><button type=\"button\" class=\"ds-btn\" aria-current=\"page\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 5H3\"></path><path d=\"M12 19H3\"></path><path d=\"M14 3v4\"></path><path d=\"M16 17v4\"></path><path d=\"M21 12h-9\"></path><path d=\"M21 19h-5\"></path><path d=\"M21 5h-7\"></path><path d=\"M8 10v4\"></path><path d=\"M8 12H3\"></path></svg>功能开关</button><button type=\"button\" class=\"ds-btn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path><path d=\"M3 3v5h5\"></path><path d=\"M12 7v5l4 2\"></path></svg>变更记录</button><button type=\"button\" class=\"ds-btn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"></path><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"></path><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"></path></svg>工作区管理</button><button type=\"button\" class=\"ds-btn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M17.925 20.056a6 6 0 0 0-11.851.001\"></path><circle cx=\"12\" cy=\"11\" r=\"4\"></circle><circle cx=\"12\" cy=\"12\" r=\"10\"></circle></svg>账号安全</button></nav>",
+      "css": ":host{font:15px/1.55 'Microsoft YaHei UI','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif;font-synthesis:none;font-variant-numeric:tabular-nums;color:var(--ink,#132e39);color-scheme:light}.ds-btn{box-sizing:border-box;margin:0;font:inherit;font-size:13.95px;font-weight:550;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border:1px solid #cbd9dc;border-radius:8px;background:#fff;padding:8px 13px;min-height:39px;cursor:pointer;transition:background .14s,color .14s,border-color .14s}.ds-btn:enabled:hover{background:#eef5f5;border-color:#a3bebe}.ds-btn:enabled:active{background:#dcece9}.ds-btn:focus-visible{outline:3px solid #26867e;outline-offset:3px}.ds-btn:disabled{opacity:.54;cursor:default}.ds-btn svg{flex-shrink:0;vertical-align:middle}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none!important}}.ds-nav{display:flex;align-self:stretch;align-items:center;gap:5px}.ds-nav .ds-btn{border:0;color:var(--muted,#526974);background:none;padding:9px 14px}.ds-nav .ds-btn[aria-current]{color:var(--primary,#08695f);background:#e8f5f0;font-weight:650}@media(max-width:1150px){.ds-nav .ds-btn{padding:8px 10px}}@media(max-width:940px){.ds-nav{width:100%;gap:8px}}@media(max-width:700px){.ds-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}.ds-nav .ds-btn{font-size:12.6px;min-height:38px;padding:7px 1px}.ds-nav svg{display:none}}"
+    },
+    {
+      "name": "版本标记",
+      "kind": "chip",
+      "refersTo": "version",
+      "description": "模块标题和历史记录复用同一种版本号样式。",
+      "html": "<span class=\"ds-version\" title=\"当前工作区配置版本\">v4</span>",
+      "css": ":host{font:15px/1.55 'Microsoft YaHei UI','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif;font-synthesis:none;font-variant-numeric:tabular-nums;color:var(--ink,#132e39);color-scheme:light}.ds-version{font-size:12.45px;color:#365b67;background:#edf3f4;padding:3px 9px;border-radius:6px;font-weight:600;white-space:nowrap}"
+    },
+    {
+      "name": "工作区信息",
+      "kind": "card",
+      "refersTo": "paper",
+      "description": "共享白色工作面，标题下方说明个人模式。",
+      "html": "<section class=\"ds-paper\"><div class=\"ds-info\"><div class=\"ds-tile\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"></path><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"></path><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"></path></svg></div><div class=\"ds-details\"><h2 class=\"ds-title\">我的工作区</h2><p class=\"ds-copy\">个人模式 · 仅限本人使用</p></div></div></section>",
+      "css": ":host{font:15px/1.55 'Microsoft YaHei UI','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif;font-synthesis:none;font-variant-numeric:tabular-nums;color:var(--ink,#132e39);color-scheme:light}.ds-paper{background:#fff;border:1px solid var(--line,#d7e2e4);border-radius:14px;min-width:0}.ds-info{display:flex;align-items:center;gap:16px;padding:28px}.ds-tile{display:grid;place-items:center;background:var(--mint,#def1eb);width:50px;height:50px;color:var(--primary,#08695f);border-radius:12px;flex-shrink:0}.ds-details{flex:1;min-width:0}.ds-title{font-size:18px;line-height:1.36;font-weight:650;text-wrap:balance;margin:0;overflow-wrap:anywhere}.ds-copy{font-size:13.95px;margin:4px 0 0;color:var(--muted,#526974);overflow-wrap:anywhere}@media(max-width:700px){.ds-info{padding:17px}.ds-tile{display:none}}"
+    },
+    {
+      "name": "三态设置",
+      "kind": "custom",
+      "refersTo": "segment",
+      "description": "设置当前范围的取值，实际生效状态另列。",
+      "html": "<div class=\"ds-segment\" role=\"group\" aria-label=\"文件导入设置\"><button type=\"button\" class=\"ds-btn\" aria-pressed=\"true\">继承</button><button type=\"button\" class=\"ds-btn ds-off\" aria-pressed=\"false\">关闭</button><button type=\"button\" class=\"ds-btn ds-on\" aria-pressed=\"false\">开启</button></div>",
+      "css": ":host{font:15px/1.55 'Microsoft YaHei UI','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif;font-synthesis:none;font-variant-numeric:tabular-nums;color:var(--ink,#132e39);color-scheme:light}.ds-btn{box-sizing:border-box;margin:0;font:inherit;font-size:13.95px;font-weight:550;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border:1px solid #cbd9dc;border-radius:8px;background:#fff;padding:8px 13px;min-height:39px;cursor:pointer;transition:background .14s,color .14s,border-color .14s}.ds-btn:enabled:hover{background:#eef5f5;border-color:#a3bebe}.ds-btn:enabled:active{background:#dcece9}.ds-btn:focus-visible{outline:3px solid #26867e;outline-offset:3px}.ds-btn:disabled{opacity:.54;cursor:default}.ds-btn svg{flex-shrink:0;vertical-align:middle}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none!important}}.ds-segment{box-sizing:border-box;width:172px;border-radius:8px;padding:3px;background:#eef3f4;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.ds-segment .ds-btn{font-size:12.9px;line-height:1.3;min-height:30px;padding:6px;border-radius:6px;background:transparent;color:var(--muted,#526974);border:0}.ds-segment .ds-btn:enabled:hover{background:#dce8eb;color:#29434c}.ds-segment .ds-btn[aria-pressed=\"true\"]{background:#fff;color:#23444b;box-shadow:0 1px 3px #102b3330;font-weight:620}.ds-segment .ds-btn.ds-on[aria-pressed=\"true\"]{background:var(--primary,#08695f);color:white}.ds-segment .ds-btn.ds-off[aria-pressed=\"true\"]{background:#485e66;color:white}@media(max-width:1150px){.ds-segment{width:158px}}@media(max-width:700px){.ds-segment{width:100%;max-width:244px;min-width:178px}.ds-segment .ds-btn{min-height:34px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "配置核对表",
+    "overview": "维护者先确认工作区和配置范围，再逐行比较当前生效状态与本次设置。两个值可以不同。比如选了“开启”，依赖尚未满足时，状态仍可能是“待依赖”。界面把原因和可追查的依赖放在功能说明下方。\n\n登录页用深墨绿色底和线条图案标出产品入口。进入控制台后，浅灰底托住连续的白色工作面，细线分隔各项。修改时，行内标记和底部操作栏同时出现。预览把直接修改与连带影响列在一起，保存后提供版本号，供维护者回到变更记录核对。",
+    "keyCharacteristics": [
+      "一行同时呈现用途、实际状态、当前范围设置和可用的暂停操作。",
+      "文字说明状态，颜色和圆点帮助扫读，来源和到期时间按需补充。",
+      "桌面并排对照，手机分两行保留对应关系。"
+    ],
+    "rules": [
+      {
+        "name": "The 状态与设置分列 Rule",
+        "section": "colors",
+        "body": "状态文字读取已加载的配置，三段按钮显示当前选择。改动尚未保存时，用“待保存”明确标记，保留原生效状态。"
+      },
+      {
+        "name": "The 连续工作面 Rule",
+        "section": "elevation",
+        "body": "相邻功能和历史条目共用白底与细分隔线。阴影只出现在分段选中项、草稿栏和对话框。"
+      }
+    ],
+    "dos": [
+      "Do 把“需先开启”及可定位的依赖名称放在功能说明下，用文字补足琥珀色提示。",
+      "Do 用带名称的按钮组呈现“继承、关闭、开启”，按压状态与当前选择同步。",
+      "Do 在预览中同时列出变更前后的生效状态和设置值，对连带影响标明“依赖变化”。",
+      "Do 在版本冲突时保留开关草稿，提供“重新核对”，由维护者确认剩余差异。"
+    ],
+    "donts": [
+      "Don't 仅用圆点颜色区分“未开启”“已关闭”“待依赖”和“已暂停”。",
+      "Don't 将暂停合并为三段按钮中的“关闭”，两者对已保存设置的影响不同。",
+      "Don't 给每个功能或每条历史记录单独加投影，也不要在手机上删去状态文字。",
+      "Don't 把预览写成保存成功，或把开关开启写成已获得执行授权。"
+    ]
+  }
+}

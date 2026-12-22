@@ -47,7 +47,7 @@
 1. 通过服务配置提供独立的 `httpx.AsyncClient`，显式指定服务地址、认证与超时。使用 HTTPS，本机联调可用 HTTP 回环地址。禁止从清单接收服务地址、凭据或执行脚本。
 2. 使用 `HttpExtensionAdapter` 绑定扩展和工作区，调用 `manifest()` 后将兼容清单交给 `ExtensionRegistry.register()`。可通过 `health()` 和 `probe()` 检查状态。
 3. 根据可信的工作区配置，使用 `ExtensionAccess.grant()` 登记能力、功能键和带时区的到期时刻。缺少授权时默认拒绝。调用 `revoke()` 后下一次提交立即重新检查。
-4. 业务代码通过 `ActionGateway.submit()` 发送动作。传入可信的工作区和功能配置，保留同一动作的幂等键。调用扩展前还需启用 `bridge.plugin`、动作功能和全部前置条件。
+4. 接入工作区的任务将 `ActionGateway` 交给 `WorkspaceGateway`，通过后者的 `submit()` 传入已认证的用户、工作区及可信的目标上下文。工作区层从数据库核对成员权限、最新开关和暂停状态。下层网关再检查扩展授权、`bridge.plugin`、动作功能和全部前置条件。离线协议测试可以直接使用下层网关。保留同一动作的幂等键。
 5. 查询已有回执使用 `HttpExtensionAdapter.reconcile()`。服务端仍需验证身份和工作区，只读核对不会重新提交动作。
 
 公开的 `/api/v1/features/evaluate` 只接受开关预览和额外依赖，不能删除内置依赖。接口不接受授权或实际动作请求。生产部署仍需实现相应的账号权限、用途、审计、持久化和预算校验。

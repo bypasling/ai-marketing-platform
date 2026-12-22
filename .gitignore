@@ -33,6 +33,19 @@ dist/
 build/
 frontend/node_modules/
 frontend/dist/
+node_modules/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.local/
+personal-v1/
+local.json
+.pgpass
+pgpass.conf
+pg_hba.conf
+PG_VERSION
+postgresql.auto.conf
+postmaster.pid
 
 # Keep local extension implementations and client configuration outside the public tree.
 ai-marketing-commercial/

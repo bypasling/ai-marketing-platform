@@ -52,6 +52,7 @@ class PublicBoundaryTests(unittest.TestCase):
     def test_contracts_and_public_docs_are_allowed(self):
         self.stage("extensions/v1/manifest.schema.json", "{}")
         self.stage("README.md", "Separate ai-marketing-commercial repository")
+        self.stage("package.json", '{"name":"ai-marketing-console"}')
         self.stage(".env.example", "FAKE_EXAMPLE=")
         self.stage("src/adapter.py", "from marketing_platform.extensions import protocol")
         code, messages = self.check()
@@ -72,6 +73,11 @@ class PublicBoundaryTests(unittest.TestCase):
             "backend/pyproject.toml": '[project]\ndependencies=["ai-marketing-commercial>=1"]',
             "requirements-dev.txt": "-e ../ai-marketing-commercial",
             ".env.production": "do-not-log",
+            "backups/personal-v1/local.json": "do-not-log",
+            "backup/pg_hba.conf": "do-not-log",
+            "data/PG_VERSION": "do-not-log",
+            "history/pgpass.conf": "do-not-log",
+            "staged/copy.json": '{"scope":"marketing-local-v1","password":"do-not-log"}',
             "fixtures/old.KEY": "do-not-log",
             ".gitmodules": "do-not-log",
         }

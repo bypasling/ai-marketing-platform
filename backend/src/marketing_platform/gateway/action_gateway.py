@@ -1,10 +1,21 @@
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Protocol
+from uuid import UUID
 
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from marketing_platform.db import row, scope_to, verify_role
+from marketing_platform.domain.configuration import Target, effective
 from marketing_platform.domain.feature_flags import Dependencies, FeatureFlagEvaluator, Overrides
 from marketing_platform.extensions.access import ExtensionAccess, Permission
+from marketing_platform.security import BEIJING, permits
+from marketing_platform.settings import Settings
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,3 +88,74 @@ class ActionGateway:
                     intent.idempotency_key, "blocked", detail=f"{key}: {decision.reason}"
                 )
         return await self.adapter.submit(intent)
+
+
+@dataclass(frozen=True, slots=True)
+class WorkspaceGateway:
+    """Entry point for trusted workers with an authenticated actor and a known target."""
+
+    engine: AsyncEngine
+    gateway: ActionGateway
+    settings: Settings
+
+    async def submit(
+        self,
+        intent: ActionIntent,
+        actor: UUID,
+        workspace: UUID,
+        target: Target,
+    ) -> ActionReceipt:
+        # Keep the shared lock through a bounded submission. A configuration change
+        # or revocation requires the same workspace's exclusive lock.
+        submitted = False
+        try:
+            async with self.engine.begin() as db:
+                await verify_role(db)
+                await db.execute(
+                    text("SELECT set_config('amp.account_id',:actor,true)"), {"actor": str(actor)}
+                )
+                denial = ActionReceipt(intent.idempotency_key, "blocked", detail="workspace access")
+                if not await row(
+                    db,
+                    "SELECT 1 FROM memberships WHERE workspace_id=:ws AND account_id=:actor",
+                    ws=workspace,
+                    actor=actor,
+                ):
+                    return denial
+                await scope_to(db, workspace)
+                current = await row(
+                    db,
+                    "SELECT overrides,pauses FROM workspaces WHERE id=:ws FOR SHARE",
+                    ws=workspace,
+                )
+                member = await row(
+                    db,
+                    "SELECT role FROM memberships m "
+                    "JOIN accounts a ON a.id=m.account_id "
+                    "WHERE workspace_id=:ws AND account_id=:actor AND a.enabled "
+                    "AND (a.is_primary OR :team)",
+                    ws=workspace,
+                    actor=actor,
+                    team=self.settings.team_enabled,
+                )
+                if not current or not member or not permits(member["role"], "actions.submit"):
+                    return denial
+                # The low-level gateway still verifies the separately issued extension grant.
+                flags = effective(
+                    current["overrides"],
+                    current["pauses"],
+                    target,
+                    self.settings.instance_flags,
+                    datetime.now(BEIJING),
+                )
+                async with asyncio.timeout(10):
+                    submitted = True
+                    return await self.gateway.submit(intent, flags, workspace_id=str(workspace))
+        except (SQLAlchemyError, OSError, RuntimeError):
+            if submitted:
+                return ActionReceipt(
+                    intent.idempotency_key, "unknown", detail="check original receipt"
+                )
+            return ActionReceipt(
+                intent.idempotency_key, "blocked", detail="configuration unavailable"
+            )

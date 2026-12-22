@@ -1,0 +1,8 @@
+{
+  "printWidth": 104,
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "htmlWhitespaceSensitivity": "ignore",
+  "endOfLine": "lf"
+}

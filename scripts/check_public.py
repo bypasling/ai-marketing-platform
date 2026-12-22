@@ -20,6 +20,17 @@ PRIVATE_DIRS = {
 }
 PRIVATE_PACKAGE = re.compile(r"\b(?:ai[-_.])?marketing[-_.]commercial\b", re.IGNORECASE)
 KEY_SUFFIXES = {".pem", ".key", ".p12", ".pfx"}
+LOCAL_FILES = {
+    ".gitmodules",
+    ".env",
+    "local.json",
+    "pg_hba.conf",
+    "pg_version",
+    ".pgpass",
+    "pgpass.conf",
+    "postgresql.auto.conf",
+    "postmaster.pid",
+}
 PRIVATE_MARKER = "repo-scope: " + "commercial-only"
 
 
@@ -96,7 +107,8 @@ def check(head: bool) -> list[str]:
         ):
             findings.append(f"Reserved commercial path: {name!r}")
         elif (
-            filename in {".gitmodules", ".env"}
+            filename in LOCAL_FILES
+            or "personal-v1" in path.parts
             or (filename.startswith(".env.") and filename != ".env.example")
             or path.suffix in KEY_SUFFIXES
         ):
@@ -109,14 +121,13 @@ def check(head: bool) -> list[str]:
                 "pyproject.toml",
                 "setup.cfg",
                 "pipfile",
-                "package.json",
                 "uv.lock",
                 "poetry.lock",
                 "package-lock.json",
                 "pnpm-lock.yaml",
             }
             or filename.startswith(("requirements", "constraints", "dockerfile"))
-            or path.suffix in {".yml", ".yaml"}
+            or path.suffix in {".yml", ".yaml", ".json"}
         ):
             sources.append((name, oid, False))
 
@@ -133,6 +144,9 @@ def check(head: bool) -> list[str]:
         content = objects.read(int(size))
         if len(content) != int(size) or objects.read(1) != b"\n":
             raise ValueError("Incomplete Git object")
+        if not python and b"marketing-local-v1" in content:
+            findings.append(f"Local cluster metadata: {name!r}")
+            continue
         try:
             private = (
                 imports_private_code(content)

@@ -4,7 +4,7 @@
 
 文档、配置目录与离线开关面板共用 201 个键。正文示例使用虚构数据。文中的验收项是设计目标，真实功能须结合实现与平台回执核验。
 
-[下载目录内的开关定义](./feature-catalog.json) · [离线面板](./feature-studio.html) · [配置样例](./example-profile.json)
+[开关定义](../../contracts/feature-catalog.json) · [离线面板](./feature-studio.html) · [配置样例](../../config/example-profile.json) · [个人控制台实现](../PERSONAL_CONSOLE.md)
 
 ## 章节导航
 

@@ -34,3 +34,22 @@ jobs:
         run: python -B -m compileall -q backend/src
       - name: Run unit tests
         run: python -B -m unittest discover -v -s backend/tests -p "test_*.py"
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Build console
+        working-directory: apps/web
+        run: |
+          npm ci --ignore-scripts --no-audit
+          npm run format:check
+          npm run build
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise disposable PostgreSQL databases and the local console
+        run: |
+          export PG_BIN="$(pg_config --bindir)"
+          test -x "$PG_BIN/initdb"
+          python -B scripts/verify_postgres.py
+          python -B scripts/verify_startup.py
+          python -B scripts/verify_web.py

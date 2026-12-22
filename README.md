@@ -6,18 +6,30 @@
 
 ## 现在能做什么
 
-- 运行 FastAPI，访问健康检查和本地接口文档。
-- 预览 18 组、201 个功能开关的继承与静态依赖。目录表示产品设计，业务模块仍在开发中。
+- 用本机唯一账号登录 Vue 控制台，创建、重命名与切换工作区，查看本人角色，修改密码和退出。没有公网注册和邀请入口。
+- 管理 18 组、201 个功能开关。支持范围继承、依赖预览、按版本保存、紧急暂停和还原。设置和历史保存在 PostgreSQL 中。开关目录涵盖后续业务规划，开启配置不会直接执行采集、发布或扣费。
 - 离线校验扩展清单及其版本、能力和前置功能。校验不会注册扩展、写入授权、连接平台或提交动作。
 - 在 Python 中使用扩展注册表、工作区授权和动作网关。HTTP 适配器支持能力探测、提交和回执查询。在线计费、真实平台连接、持久化授权和客户数据处理尚未接入。
 
-## Windows 快速启动
+## Windows 个人控制台
 
-在仓库根目录运行。当前 API 的这些功能无需启动数据库、Redis、Temporal 或对象存储。
+环境已准备好时，双击根目录的 **[start.cmd](start.cmd)**。首次启动按提示设置个人账号、工作区和至少 12 个字符的密码。密码输入时不显示，不要把密码发送给他人。之后浏览器打开 [本机控制台](http://127.0.0.1:8787/)。使用结束后回到启动窗口按回车或 `Ctrl+C`，等待网页服务和数据库停止。数据留在本机。见[操作和排错说明](docs/PERSONAL_CONSOLE.md)。
+
+从源码重新安装需要 Python 3.13、Node.js 24 和 PostgreSQL 17 二进制工具。指定 `PG_BIN` 为含有 `initdb` 与 `pg_ctl` 的目录即可，无需注册系统服务。检测到本机便携版或已加入 PATH 的工具时可省略。
 
 ```powershell
 py -3.13 -m venv backend\.venv
 .\backend\.venv\Scripts\python.exe -m pip install -e "./backend[dev]"
+npm.cmd --prefix apps/web ci --ignore-scripts --no-audit
+npm.cmd --prefix apps/web run build
+.\start.cmd
+```
+
+## 只运行无状态接口
+
+未配置数据库时，健康检查、开关模拟、扩展清单校验仍可独立运行。需要登录的接口会返回 503。以上操作均无需商业仓库、Redis、Temporal 或对象存储。
+
+```powershell
 .\backend\.venv\Scripts\python.exe -m uvicorn marketing_platform.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -39,7 +51,7 @@ Invoke-RestMethod "$api/api/v1/features/evaluate" -Method Post -ContentType 'app
 .\scripts\check.ps1
 ```
 
-该脚本使用项目的 Python 3.13 环境，依次检查暂存区、依赖、编译、Ruff、mypy 和测试。任何一步失败都会退出。其他系统安装开发依赖后，可按 [CI](.github/workflows/ci.yml) 中的命令运行。
+该脚本使用项目的 Python 3.13 环境，依次检查暂存区、依赖、编译、Ruff、mypy 和单元测试。完整回归使用 `.\scripts\check.ps1 -Full`，额外构建界面，在新的临时 PostgreSQL 数据库内验证接口、首次启动、重启持久性和 Chromium 交互。先按[前端说明](apps/web/README.md)安装浏览器。其他系统可参考 [CI](.github/workflows/ci.yml) 中的命令。
 
 新增或修改目录依赖时执行 `python scripts/sync_catalog.py`。修改扩展清单模型时执行 `python scripts/export_manifest_schema.py`。请在已安装后端包的 Python 环境中执行，提交生成结果，测试会将生成物与来源进行比对。
 
@@ -52,4 +64,6 @@ Invoke-RestMethod "$api/api/v1/features/evaluate" -Method Post -ContentType 'app
 | [完整架构](docs/architecture/ARCHITECTURE.md) | 从发现、分析、CRM、内容创作到营销旅程、GEO 和归因的全功能设计 |
 | [实现说明](docs/architecture/IMPLEMENTATION.md) | Python 进程和下一阶段的建设顺序 |
 | [功能清单](contracts/feature-catalog.json) · [离线面板](docs/architecture/feature-studio.html) | 模拟配置，面板下载后可直接打开 |
-| [后端](backend/) · [前端](apps/web/) · [部署模板](deploy/) | 后端使用 Python 3.13 和 FastAPI。Vue 控制台、Temporal Worker 和平台连接器处于规划或骨架阶段 |
+| [个人控制台](docs/PERSONAL_CONSOLE.md) | 使用步骤、数据位置、权限、HTTP 接口与故障处理 |
+| [产品说明](PRODUCT.md) · [界面规范](DESIGN.md) | 个人模式的使用场景、控制台布局、开关状态和交互反馈 |
+| [后端](backend/) · [前端](apps/web/) · [部署模板](deploy/) | Python 3.13、FastAPI、Vue 3 与 PostgreSQL。Temporal Worker 和平台连接器仍在规划中 |
