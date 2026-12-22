@@ -2,7 +2,7 @@
 name = "ai-marketing-platform"
 version = "0.1.0"
 description = "Configurable open-source AI marketing and customer acquisition platform"
-readme = "../README.md"
+readme = "README.md"
 requires-python = ">=3.13,<3.14"
 license = { text = "License pending" }
 dependencies = [
@@ -44,3 +44,4 @@ target-version = "py313"
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 asyncio_mode = "auto"
+
