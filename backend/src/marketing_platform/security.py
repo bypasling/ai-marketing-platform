@@ -15,8 +15,14 @@ hasher = PasswordHasher(time_cost=3, memory_cost=65536, parallelism=2)
 type Role = Literal["owner", "admin", "operator", "viewer"]
 
 READ = frozenset({"features.read", "members.read"})
-WRITE = READ | {"features.write", "audit.read", "actions.submit"}
-ADMIN = WRITE | {"features.pause", "features.restore", "members.manage"}
+WRITE = READ | {
+    "features.write",
+    "audit.read",
+    "actions.submit",
+    "acquisition.read",
+    "acquisition.write",
+}
+ADMIN = WRITE | {"features.pause", "features.restore", "members.manage", "models.use"}
 PERMISSIONS = {
     "owner": ADMIN | {"owners.manage", "workspace.rename"},
     "admin": ADMIN,

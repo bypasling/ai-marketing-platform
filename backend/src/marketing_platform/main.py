@@ -10,11 +10,13 @@ from sqlalchemy.exc import SQLAlchemyError
 from marketing_platform import __version__
 from marketing_platform.api.dependencies import Problem
 from marketing_platform.api.routes import (
+    acquisition,
     auth,
     configuration,
     extensions,
     feature_flags,
     health,
+    hooks,
     workspaces,
 )
 from marketing_platform.db import engine_for
@@ -48,7 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "same-origin"
         response.headers["X-Frame-Options"] = "DENY"
-        if request.url.path.startswith("/api/"):
+        if request.url.path.startswith(("/api/", "/hooks/")):
             response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -77,6 +79,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(workspaces.router)
     app.include_router(configuration.router)
+    app.include_router(acquisition.router)
+    app.include_router(hooks.router)
     if settings.web_dist:
         dist = settings.web_dist.resolve()
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="console-assets")

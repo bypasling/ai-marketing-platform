@@ -7,6 +7,7 @@ import {
   CircleUserRound,
   LogOut,
   ChevronsUpDown,
+  Inbox,
 } from '@lucide/vue'
 import { api, ApiError, explain, type Person, type Workspace } from './api'
 import mark from './mark.svg'
@@ -15,6 +16,7 @@ import ConfigView from './ConfigView.vue'
 import HistoryView from './HistoryView.vue'
 import WorkspaceView from './WorkspaceView.vue'
 import AccountView from './AccountView.vue'
+import AcquisitionView from './acquisition/AcquisitionView.vue'
 
 const person = ref<Person | null>(null)
 const spaces = ref<Workspace[]>([])
@@ -26,25 +28,33 @@ const starting = ref(true),
   dirty = ref(false)
 const workspace = computed(() => spaces.value.find((w) => w.id === selected.value))
 const tabs = [
-  { id: 'switches', title: '功能开关', icon: SlidersHorizontal },
-  { id: 'history', title: '变更记录', icon: History },
-  { id: 'spaces', title: '工作区管理', icon: Layers3 },
-  { id: 'account', title: '账号安全', icon: CircleUserRound },
+  {
+    id: 'acquisition',
+    title: '获客工作台',
+    short: '获客',
+    icon: Inbox,
+    permission: 'acquisition.read',
+  },
+  { id: 'switches', title: '功能开关', short: '开关', icon: SlidersHorizontal },
+  { id: 'history', title: '变更记录', short: '记录', icon: History, permission: 'audit.read' },
+  { id: 'spaces', title: '工作区管理', short: '工作区', icon: Layers3 },
+  { id: 'account', title: '账号安全', short: '账号', icon: CircleUserRound },
 ]
-const tab = ref('switches')
-const canViewHistory = computed(() => workspace.value?.permissions.includes('audit.read'))
-const visibleTabs = computed(() => tabs.filter((t) => t.id !== 'history' || canViewHistory.value))
+const tab = ref('acquisition')
+const visibleTabs = computed(() =>
+  tabs.filter((t) => !t.permission || workspace.value?.permissions.includes(t.permission)),
+)
 const remember = (user: string) => 'console.workspace.' + user
 
 function discard() {
-  if (dirty.value && !window.confirm('仍有未保存的开关修改。放弃这些修改并离开？')) return false
+  if (dirty.value && !window.confirm('仍有未保存的修改。放弃这些修改并离开？')) return false
   dirty.value = false
   return true
 }
 function choose(id: string) {
   selected.value = id
   if (person.value) sessionStorage.setItem(remember(person.value.id), id)
-  if (tab.value === 'history' && !canViewHistory.value) tab.value = 'switches'
+  if (!visibleTabs.value.some((t) => t.id === tab.value)) tab.value = 'switches'
 }
 function changeSpace(event: Event) {
   const el = event.target as HTMLSelectElement
@@ -62,7 +72,7 @@ function clear(message: string) {
   spaces.value = []
   selected.value = ''
   dirty.value = false
-  tab.value = 'switches'
+  tab.value = 'acquisition'
   error.value = ''
   notice.value = message
 }
@@ -147,11 +157,13 @@ onBeforeUnmount(() => {
           <button
             v-for="t in visibleTabs"
             :key="t.id"
+            :aria-label="t.title"
             :aria-current="tab === t.id ? 'page' : undefined"
             @click="changeTab(t.id)"
           >
             <component :is="t.icon" />
-            {{ t.title }}
+            <span class="nav-full">{{ t.title }}</span>
+            <span class="nav-short">{{ t.short }}</span>
           </button>
         </nav>
         <div class="user-box">
@@ -181,6 +193,13 @@ onBeforeUnmount(() => {
         @updated="loadSpaces"
       />
       <HistoryView v-else-if="workspace && tab === 'history'" :key="workspace.id" :workspace />
+      <AcquisitionView
+        v-else-if="workspace && tab === 'acquisition'"
+        :key="workspace.id"
+        :workspace
+        @dirty="dirty = $event"
+        @switches="changeTab('switches')"
+      />
       <ConfigView
         v-else-if="workspace"
         :key="workspace.id"

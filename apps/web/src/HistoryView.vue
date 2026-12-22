@@ -25,6 +25,13 @@ const actions: Record<string, string> = {
   'member.added': '添加成员',
   'member.removed': '移除成员',
   'member.changed': '调整成员角色',
+  'product.saved': '保存产品版本',
+  'source.imported': '导入需求',
+  'lead.reviewed': '人工复核线索',
+  'lead.analyzed': '重新分析线索',
+  'deal.opened': '创建销售机会',
+  'deal.updated': '记录跟进',
+  'model.queued': '提交模型复核',
 }
 function canRestore(v?: number) {
   return (
