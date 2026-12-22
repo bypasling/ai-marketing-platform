@@ -4,10 +4,6 @@ from dataclasses import dataclass
 from typing import Protocol
 
 
-class ActionAdapter(Protocol):
-    async def submit(self, intent: "ActionIntent") -> "ActionReceipt": ...
-
-
 @dataclass(frozen=True, slots=True)
 class ActionIntent:
     idempotency_key: str
@@ -23,6 +19,10 @@ class ActionReceipt:
     status: str
     external_id: str | None = None
     detail: str = ""
+
+
+class ActionAdapter(Protocol):
+    async def submit(self, intent: ActionIntent) -> ActionReceipt: ...
 
 
 class ActionGateway:
