@@ -1,11 +1,7 @@
-# 许可证策略待确认
+# 正式授权暂缓
 
-当前仓库已经按 Open Core 方式组织，许可证组合仍等待维护者最终确认。
+维护者已决定先完成核心与商业扩展的代码隔离和测试，暂缓采用正式许可证。
 
-建议方案如下：
+本文件用于说明当前状态，不授予新的代码使用、再许可或分发权。此前讨论的 AGPL 和 Apache 许可组合仅供评估，尚未生效。第三方组件遵循各自的许可条款。
 
-- 核心服务采用 AGPLv3 或更高版本
-- 通用 SDK、事件模式和示例适配器采用 Apache-2.0
-- 商业扩展采用单独的商业许可证并保存在私有仓库
-
-在许可证正式确定前，仓库保留此说明文件，不把未确认的许可证文本伪装成最终授权。公开仓库的最终发布应同时完成 LICENSE、NOTICE、贡献者协议和商标政策核对。
+参阅 [GitHub 仓库许可说明](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository) 和[项目分工](docs/OPEN_CORE.md)。

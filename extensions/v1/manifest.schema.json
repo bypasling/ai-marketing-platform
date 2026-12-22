@@ -1,0 +1,75 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "extension_id": {
+      "maxLength": 128,
+      "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$",
+      "title": "Extension Id",
+      "type": "string"
+    },
+    "version": {
+      "maxLength": 160,
+      "pattern": "\\S",
+      "title": "Version",
+      "type": "string"
+    },
+    "provider": {
+      "maxLength": 160,
+      "pattern": "\\S",
+      "title": "Provider",
+      "type": "string"
+    },
+    "license_name": {
+      "maxLength": 160,
+      "pattern": "\\S",
+      "title": "License Name",
+      "type": "string"
+    },
+    "core_version": {
+      "maxLength": 160,
+      "pattern": "\\S",
+      "title": "Core Version",
+      "type": "string"
+    },
+    "capabilities": {
+      "default": [],
+      "items": {
+        "maxLength": 128,
+        "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$",
+        "type": "string"
+      },
+      "maxItems": 256,
+      "title": "Capabilities",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "required_features": {
+      "default": [],
+      "items": {
+        "maxLength": 128,
+        "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$",
+        "type": "string"
+      },
+      "maxItems": 256,
+      "title": "Required Features",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "protocol_version": {
+      "default": 1,
+      "maximum": 1,
+      "minimum": 1,
+      "title": "Protocol Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "extension_id",
+    "version",
+    "provider",
+    "license_name",
+    "core_version"
+  ],
+  "title": "ExtensionManifest",
+  "type": "object"
+}

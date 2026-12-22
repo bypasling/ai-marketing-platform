@@ -1,60 +1,55 @@
 # AI 智能营销与获客系统
 
-个人开源项目。目标是把多来源线索发现、AI 问答、客户识别、CRM、内容生产、营销旅程、广告、GEO、设备协同和归因分析放进同一套可配置平台。
+个人项目，按 Open Core 模式组织。核心可在本机独立运行。可选扩展通过版本化 HTTP 接口提供服务，核心安装、启动和测试都不要求商业仓库或订阅。
 
-## 当前状态
+**正式许可证暂缓。** 本仓库保留[许可状态说明](LICENSE.pending.md)。当前的代码可见性和接口示例不代表已发布开源许可。
 
-仓库正在初始化。现阶段已经纳入全功能架构正文、18 个模块和 201 个功能开关目录、示例开关配置、离线开关面板，以及 Python 后端的模块化骨架。
+## 现在能做什么
 
-真实平台登录、真实抓取、公开发布、私信发送、广告投放和移动设备操作都必须通过连接器、权限、用途、预算、开关和动作网关复核。本仓库的离线示例不会访问真实平台，也不会自动产生营销动作。
+- 运行 FastAPI，访问健康检查和本地接口文档。
+- 预览 18 组、201 个功能开关的继承与静态依赖。目录表示产品设计，业务模块仍在开发中。
+- 离线校验扩展清单及其版本、能力和前置功能。校验不会注册扩展、写入授权、连接平台或提交动作。
+- 在 Python 中使用扩展注册表、工作区授权和动作网关。HTTP 适配器支持能力探测、提交和回执查询。在线计费、真实平台连接、持久化授权和客户数据处理尚未接入。
 
-## 商业模式
+## Windows 快速启动
 
-本项目采用 Open Core 结构。公开仓库提供核心平台、扩展协议、通用适配器、部署模板和测试工具。托管连接器、企业管理、行业知识包、设备云、计费和 SLA 服务放在独立的商业扩展仓库或托管服务中。
-
-扩展边界和许可证建议记录在 [docs/OPEN_CORE.md](docs/OPEN_CORE.md)。商业扩展通过 `ExtensionManifest` 和网络或事件合同接入，核心不直接导入商业扩展的私有 Python 模块。
-
-## 技术组合
-
-- Python 3.13
-- FastAPI、Pydantic、SQLAlchemy AsyncIO、Alembic
-- PostgreSQL、pgvector、Redis、S3/MinIO
-- Temporal 工作流和可重试 Activity
-- Vue 3、TypeScript、Vue Flow
-- OpenTelemetry、结构化日志和审计事件
-
-## 仓库结构
-
-```text
-backend/                 Python API、领域模块、工作流和动作网关
-contracts/               OpenAPI、事件契约和功能开关目录
-config/                  示例配置和预设
-docs/architecture/       架构正文和离线功能开关面板
-deploy/                  本地依赖服务和部署模板
-scripts/                 本地开发与校验脚本
-```
-
-## 本地启动
-
-需要 Python 3.13、PostgreSQL 和可选的 Redis、Temporal、MinIO。
+在仓库根目录运行。当前 API 的这些功能无需启动数据库、Redis、Temporal 或对象存储。
 
 ```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
-python -m uvicorn marketing_platform.main:app --reload
+py -3.13 -m venv backend\.venv
+.\backend\.venv\Scripts\python.exe -m pip install -e "./backend[dev]"
+.\backend\.venv\Scripts\python.exe -m uvicorn marketing_platform.main:app --host 127.0.0.1 --port 8000
 ```
 
-健康检查地址为 `http://127.0.0.1:8000/health`。
-
-## 验证
+打开 [交互文档](http://127.0.0.1:8000/docs) 或在另一个 PowerShell 窗口验证。
 
 ```powershell
-python -m compileall backend/src
-python -m unittest discover -s backend/tests -p "test_*.py"
+$api = 'http://127.0.0.1:8000'
+Invoke-RestMethod "$api/health"
+Invoke-RestMethod "$api/api/v1/extensions/validate" -Method Post -ContentType 'application/json' -InFile 'extensions/v1/example.json'
+$body = '{"key":"publish.schedule","overrides":{"workspace":{"publish.schedule":true,"publish.post":false}}}'
+Invoke-RestMethod "$api/api/v1/features/evaluate" -Method Post -ContentType 'application/json' -Body $body
 ```
 
-## 开源说明
+示例清单预期返回 `compatible=true`。定时发布会返回 `waiting`，指出缺少前置功能 `publish.post`。开关配置不会改变扩展授权。
 
-仓库发布到 GitHub `bypasling` 账户。开源许可证待维护者单独选择后补入 `LICENSE` 文件。第三方项目仅作为设计参考，使用其代码前必须单独核对许可证、维护状态和商业使用条件。
+## 开发与验证
+
+```powershell
+.\scripts\check.ps1
+```
+
+该脚本使用项目的 Python 3.13 环境，依次检查暂存区、依赖、编译、Ruff、mypy 和测试。任何一步失败都会退出。其他系统安装开发依赖后，可按 [CI](.github/workflows/ci.yml) 中的命令运行。
+
+新增或修改目录依赖时执行 `python scripts/sync_catalog.py`。修改扩展清单模型时执行 `python scripts/export_manifest_schema.py`。请在已安装后端包的 Python 环境中执行，提交生成结果，测试会将生成物与来源进行比对。
+
+## 项目导航
+
+| 入口 | 内容 |
+| --- | --- |
+| [核心与商业扩展分工](docs/OPEN_CORE.md) | 代码隔离、交付方式、误提交检查和当前限制 |
+| [扩展开发协议](extensions/README.md) | 清单、接口、权限、回执和错误处理 |
+| [完整架构](docs/architecture/ARCHITECTURE.md) | 从发现、分析、CRM、内容创作到营销旅程、GEO 和归因的全功能设计 |
+| [实现说明](docs/architecture/IMPLEMENTATION.md) | Python 进程和下一阶段的建设顺序 |
+| [功能清单](contracts/feature-catalog.json) · [离线面板](docs/architecture/feature-studio.html) | 模拟配置，面板下载后可直接打开 |
+| [后端](backend/) · [前端](apps/web/) · [部署模板](deploy/) | 后端使用 Python 3.13 和 FastAPI。Vue 控制台、Temporal Worker 和平台连接器处于规划或骨架阶段 |

@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+for runtime in backend/.venv/Scripts/python.exe backend/.venv/bin/python; do
+    if [ -x "$runtime" ]; then
+        exec "$runtime" -I -B scripts/check_public.py
+    fi
+done
+exec python3 -I -B scripts/check_public.py

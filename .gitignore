@@ -33,3 +33,17 @@ dist/
 build/
 frontend/node_modules/
 frontend/dist/
+
+# Keep local extension implementations and client configuration outside the public tree.
+ai-marketing-commercial/
+ai_marketing_commercial/
+marketing_commercial/
+commercial/
+enterprise/
+device-cloud/
+hosted-connectors/
+premium-ai/
+billing/
+*.p12
+*.pfx
+.tmp-github-api/
