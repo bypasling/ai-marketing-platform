@@ -52,6 +52,8 @@
 
 许可证不能保证消除竞争。它能明确网络服务的源代码义务、扩展边界和商业交付范围。正式发布前需要对 AGPL 适用范围、扩展是否构成衍生作品、数据服务条款和商标政策进行专业法律审查。
 
+参考文本包括 [GNU Affero General Public License v3](https://www.gnu.org/licenses/agpl-3.0.html)、[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0.html) 和 [Open Source Initiative 的 AGPL-3.0 说明](https://opensource.org/license/agpl-3-0)。
+
 ## 仓库组织
 
 ```text
